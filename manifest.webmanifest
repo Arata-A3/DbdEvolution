@@ -1,0 +1,15 @@
+{
+  "name": "DbD Evolution",
+  "short_name": "DbD Evolution",
+  "description": "修理ゲージを溜めて発電機を完成させ、強化と昇華・超越を繰り返して数値を伸ばしていくインフレ系クリック・放置ゲーム。",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#080808",
+  "theme_color": "#080808",
+  "lang": "ja",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
