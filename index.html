@@ -877,6 +877,7 @@
                     </div>
                     <button class="save-btn" onclick="fullResetInternal()"
                         style="background: rgba(255,0,0,0.1); color: #f55; margin-top: 5px;">【完全リセット】データを全て消去</button>
+                    <div id="app-version" style="font-size: 0.65rem; color: var(--text-dim); text-align: center; margin-top: 8px;"></div>
                 </div>
             </div>
         </main>
@@ -885,7 +886,9 @@
     <div id="notify">SAVED</div>
 
     <script src="lib/break_infinity.min.js"></script>
+    <script src="version-history.js?v=1.7"></script>
     <script>
+        const APP_VERSION = '1.7'; // version.json と同じ値にする
         const SAVE_FINAL_KEY = 'dbd_evolution_v6_final_stabilized';
         const LEGACY_SAVE_KEY = 'dbd_inc_evolution_ultra_v4';
         const SAVE_VERSION = 2; // 2: 資源を Decimal（文字列）で保存
@@ -1055,6 +1058,8 @@
             applySkin(game.activeSkin || 'default', true);
             renderUpgrades();
             updateUI();
+            document.getElementById('app-version').textContent = `v${APP_VERSION}`;
+            VersionHistory.attach(document.getElementById('app-version'), 'version.json');
             requestAnimationFrame(gameLoop);
 
             // 自動セーブ（定期 + 閉じる/裏に回るとき）
@@ -1180,7 +1185,12 @@
             if (!lastTime) lastTime = timestamp;
             let dt = (timestamp - lastTime) / 1000;
             lastTime = timestamp;
-            if (dt > 0.5) dt = 0; // スパイク用
+            if (dt > 0.5) {
+                // 別のタブや最小化で止まっていた間は、自動修理の分だけをまとめて進める（手での修理は止まっている）
+                const autoSpeed = n(DEF.is.auto_repair.effect(game.upgrades.auto_repair));
+                if (autoSpeed > 0) addProgress(D(autoSpeed).mul(getRepairSpeedMultiplier()).mul(getMultiplier()).mul(dt));
+                dt = 0;
+            }
 
             let speed = 0;
             if (temp.isRepairing) {
