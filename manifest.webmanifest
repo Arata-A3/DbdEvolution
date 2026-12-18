@@ -1,6 +1,6 @@
 {
-  "name": "DbD Evolution",
-  "short_name": "DbD Evolution",
+  "name": "DbD Evo",
+  "short_name": "DbD Evo",
   "description": "修理ゲージを溜めて発電機を完成させ、強化と昇華・超越を繰り返して数値を伸ばしていくインフレ系クリック・放置ゲーム。",
   "start_url": "./",
   "scope": "./",
