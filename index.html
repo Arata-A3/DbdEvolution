@@ -120,7 +120,12 @@
         }
 
         .skin-cute {
-            --accent-bp: #ff69b4;
+            --accent-bp: #d6246e;
+            --accent-is: #00838f;
+            --accent-asc: #b02ab8;
+            --accent-tra: #a07c00;
+            --tp-glow: none;
+            color-scheme: light;
             --bg-gradient: radial-gradient(circle at center, #fff0f5 0%, #ffc0cb 100%);
             --text-color: #5d2a42;
             --text-dim: #8b5a6d;
@@ -145,7 +150,12 @@
         }
 
         .skin-golden {
-            --accent-bp: #ffd700;
+            --accent-bp: #b07800;
+            --accent-is: #00838f;
+            --accent-asc: #b02ab8;
+            --accent-tra: #9a7400;
+            --tp-glow: none;
+            color-scheme: light;
             --bg-gradient: radial-gradient(circle at center, #fff 0%, #f7e7ce 100%);
             --text-color: #4a3e10;
             --card-bg: #fffbf0;
@@ -183,7 +193,7 @@
         .skin-cute .key {
             background: #ffb6c1;
             border-bottom-color: #ff69b4;
-            color: #fff;
+            color: #5d2a42;
         }
 
         * {
@@ -1130,10 +1140,10 @@
     <div id="notify" popover="manual">SAVED</div>
 
     <script src="lib/break_infinity.min.js"></script>
-    <script src="save-store.js?v=1.10"></script>
-    <script src="version-history.js?v=1.10"></script>
+    <script src="save-store.js?v=1.11"></script>
+    <script src="version-history.js?v=1.11"></script>
     <script>
-        const APP_VERSION = '1.10'; // version.json と同じ値にする
+        const APP_VERSION = '1.11'; // version.json と同じ値にする
         const SAVE_VERSION = 2; // 2: 資源を Decimal（文字列）で保存
         const AUTO_SAVE_INTERVAL = 10000; // ms
         // Great 判定の幅（度）。5°だと 340°/s で約15ms しかなく、ほぼ狙えなかったため広げた

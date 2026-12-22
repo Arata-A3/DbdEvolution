@@ -1,6 +1,13 @@
 {
-  "version": "1.10",
+  "version": "1.11",
   "history": [
+    {
+      "version": "1.11",
+      "date": "2026-12-23",
+      "changes": [
+        "Kawaii と Golden の文字を読みやすく変更"
+      ]
+    },
     {
       "version": "1.10",
       "date": "2026-12-23",
