@@ -1769,10 +1769,10 @@
     <div id="notify" popover="manual">SAVED</div>
 
     <script src="lib/break_infinity.min.js"></script>
-    <script src="save-store.js?v=1.19"></script>
-    <script src="version-history.js?v=1.19"></script>
+    <script src="save-store.js?v=1.20"></script>
+    <script src="version-history.js?v=1.20"></script>
     <script>
-        const APP_VERSION = '1.19'; // version.json と同じ値にする
+        const APP_VERSION = '1.20'; // version.json と同じ値にする
         const SAVE_VERSION = 2; // 2: 資源を Decimal（文字列）で保存
         const AUTO_SAVE_INTERVAL = 10000; // ms
         // Great 判定の幅（度）。5°だと 340°/s で約15ms しかなく、ほぼ狙えなかったため広げた
@@ -2304,13 +2304,10 @@
                 // 別のタブや最小化で止まっていた間は、自動修理の分だけをまとめて進める（手での修理は止まっている）
                 const autoSpeed = n(DEF.is.auto_repair.effect(game.upgrades.auto_repair));
                 if (autoSpeed > 0) {
-                    const gen0 = game.totalGenFinished, is0 = temp.earned.is;
                     temp.away = true;
                     addProgress(D(autoSpeed).mul(getRepairSpeedMultiplier()).mul(getMultiplier()).mul(dt));
                     temp.away = false;
-                    const gens = game.totalGenFinished.sub(gen0);
-                    if (dt >= 3 && gens.gt(0)) notify(`留守の間に 発電機 ${f(gens)} 台・+${f(temp.earned.is.sub(is0))} IS`, 4000);
-                    temp.rateLog = []; // 留守の間の分は稼ぎの速さに入れない
+                    temp.rateLog = []; // 裏にいた間の分は稼ぎの速さに入れない
                 }
                 dt = 0;
             }
