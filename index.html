@@ -1006,6 +1006,15 @@
             color: var(--accent-asc);
         }
 
+        /* タブと買う数は、一覧をスクロールしても切り替えても動かないよう上に留める */
+        .sidebar-head {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+            padding-bottom: 2px;
+            background: var(--bg-color);
+        }
+
         .buy-mode {
             display: flex;
             align-items: center;
@@ -1303,6 +1312,7 @@
             </div>
 
             <div class="sidebar">
+                <div class="sidebar-head">
                 <div class="tab-container">
                     <button class="tab bp-tab active" onclick="switchTab('bp')">BP</button>
                     <button class="tab is-tab" onclick="switchTab('is')">IS</button>
@@ -1315,6 +1325,7 @@
                     <button type="button" data-buy="1" onclick="setBuyMode('1')">×1</button>
                     <button type="button" data-buy="10" onclick="setBuyMode('10')">×10</button>
                     <button type="button" data-buy="max" onclick="setBuyMode('max')">最大</button>
+                </div>
                 </div>
                 <div id="upgrade-container"></div>
                 <div class="system-panel">
@@ -1408,10 +1419,10 @@
     <div id="notify" popover="manual">SAVED</div>
 
     <script src="lib/break_infinity.min.js"></script>
-    <script src="save-store.js?v=1.14"></script>
-    <script src="version-history.js?v=1.14"></script>
+    <script src="save-store.js?v=1.15"></script>
+    <script src="version-history.js?v=1.15"></script>
     <script>
-        const APP_VERSION = '1.14'; // version.json と同じ値にする
+        const APP_VERSION = '1.15'; // version.json と同じ値にする
         const SAVE_VERSION = 2; // 2: 資源を Decimal（文字列）で保存
         const AUTO_SAVE_INTERVAL = 10000; // ms
         // Great 判定の幅（度）。5°だと 340°/s で約15ms しかなく、ほぼ狙えなかったため広げた
