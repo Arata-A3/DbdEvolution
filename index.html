@@ -1345,20 +1345,22 @@
                 </div>
                 </div>
                 <div id="upgrade-container"></div>
-                    <div class="save-group sidebar-foot">
+                <div class="sidebar-foot">
+                    <div class="save-group">
                         <button class="save-btn" onclick="saveGame(true)">SAVE</button>
                         <button class="save-btn" onclick="loadAndRefresh()">LOAD</button>
                         <button class="save-btn settings-btn" id="ach-btn" onclick="openAchievements()" aria-label="実績" title="実績"><span data-icon="trophy"></span></button>
                         <button class="save-btn settings-btn" onclick="openGuide()" aria-label="遊び方" title="遊び方"><span data-icon="help"></span></button>
                         <button class="save-btn settings-btn" onclick="openSettings()" aria-label="設定" title="設定"><span data-icon="gear"></span></button>
                     </div>
+                    <div id="app-version" style="font-size: 0.6rem; color: var(--text-dim); text-align: center; margin-top: 3px;"></div>
+                </div>
                 <div class="system-panel">
                     <div id="status-info"
                         style="font-size: 0.65rem; color: var(--text-dim); text-align: center; margin: 5px 0;">
                         <span id="next-asc-info"></span><br>
                         <span id="total-asc-info"></span>
                     </div>
-                    <div id="app-version" style="font-size: 0.65rem; color: var(--text-dim); text-align: center; margin-top: 8px;"></div>
                 </div>
             </div>
         </main>
@@ -1436,10 +1438,10 @@
     <div id="notify" popover="manual">SAVED</div>
 
     <script src="lib/break_infinity.min.js"></script>
-    <script src="save-store.js?v=1.17"></script>
-    <script src="version-history.js?v=1.17"></script>
+    <script src="save-store.js?v=1.18"></script>
+    <script src="version-history.js?v=1.18"></script>
     <script>
-        const APP_VERSION = '1.17'; // version.json と同じ値にする
+        const APP_VERSION = '1.18'; // version.json と同じ値にする
         const SAVE_VERSION = 2; // 2: 資源を Decimal（文字列）で保存
         const AUTO_SAVE_INTERVAL = 10000; // ms
         // Great 判定の幅（度）。5°だと 340°/s で約15ms しかなく、ほぼ狙えなかったため広げた
