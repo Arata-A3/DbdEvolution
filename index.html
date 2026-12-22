@@ -825,9 +825,80 @@
             border-color: transparent;
         }
 
-        .skin-opt.locked {
-            opacity: 0.15;
-            cursor: not-allowed;
+        .skin-locked {
+            list-style: none;
+            margin: 0 0 10px;
+            padding: 0;
+            font-size: 0.72rem;
+            line-height: 1.5;
+            color: var(--text-dim);
+        }
+
+        .skin-locked li {
+            display: flex;
+            gap: 8px;
+            padding: 3px 0;
+        }
+
+        .skin-locked b {
+            flex: none;
+            min-width: 5.5em;
+            color: var(--text-color);
+        }
+
+        .buy-mode {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            margin-bottom: 8px;
+            font-size: 0.65rem;
+            color: var(--text-dim);
+        }
+
+        .buy-mode span {
+            margin-right: auto;
+        }
+
+        .buy-mode button {
+            min-width: 44px;
+            padding: 4px 8px;
+            border: 1px solid rgba(128, 128, 128, 0.3);
+            border-radius: 12px;
+            background: none;
+            color: inherit;
+            font: inherit;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .buy-mode button.active {
+            background: var(--accent-bp);
+            border-color: transparent;
+            color: #000;
+        }
+
+        .guide-body ol {
+            margin: 0 0 10px 1.3em;
+            font-size: 0.78rem;
+            line-height: 1.7;
+        }
+
+        .guide-body dl {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            gap: 4px 10px;
+            font-size: 0.75rem;
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .guide-body dt {
+            font-weight: bold;
+        }
+
+        .guide-body dd {
+            margin: 0;
+            color: var(--text-dim);
         }
 
         .working .generator-box {
@@ -1088,11 +1159,18 @@
                     <button class="tab tra-tab" onclick="switchTab('tra')" id="tab-tra-btn"
                         style="display:none;">超越</button>
                 </div>
+                <div class="buy-mode" role="group" aria-label="まとめ買い">
+                    <span>買う数</span>
+                    <button type="button" data-buy="1" onclick="setBuyMode('1')">×1</button>
+                    <button type="button" data-buy="10" onclick="setBuyMode('10')">×10</button>
+                    <button type="button" data-buy="max" onclick="setBuyMode('max')">最大</button>
+                </div>
                 <div id="upgrade-container"></div>
                 <div class="system-panel">
                     <div class="save-group">
                         <button class="save-btn" onclick="saveGame(true)">SAVE</button>
                         <button class="save-btn" onclick="loadAndRefresh()">LOAD</button>
+                        <button class="save-btn settings-btn" onclick="openGuide()" aria-label="遊び方" title="遊び方"><span data-icon="help"></span></button>
                         <button class="save-btn settings-btn" onclick="openSettings()" aria-label="設定" title="設定"><span data-icon="gear"></span></button>
                     </div>
                     <div id="status-info"
@@ -1114,6 +1192,8 @@
         <div class="settings-body">
             <h3>外観</h3>
             <div class="skin-selector" id="skin-selector"></div>
+            <p id="skin-locked-title">まだ解放していないスキンと、解放の条件</p>
+            <ul class="skin-locked" id="skin-locked"></ul>
             <h3>数の表記</h3>
             <div class="choice-row">
                 <button type="button" class="choice-btn" data-notation="sci" onclick="setNotation('sci')">指数<small>1.23e15</small></button>
@@ -1137,13 +1217,37 @@
         </div>
     </dialog>
 
+    <dialog id="guide" class="settings-dialog">
+        <div class="settings-head">
+            <h2>遊び方</h2>
+            <button type="button" class="icon-btn" onclick="closeGuide()" aria-label="閉じる"><span data-icon="close"></span></button>
+        </div>
+        <div class="settings-body guide-body">
+            <h3>修理とスキルチェック</h3>
+            <ol>
+                <li>円のある画面を長押しすると、発電機を修理します。マウス・タッチ・Space キーのどれでも操作できます。</li>
+                <li>円に針が出たら、色の付いた所を通る間に離します。始まりの白く細い所なら GREAT です。外すと修理が少し戻ります。</li>
+                <li>離したら、また長押しして修理を続けます。100% で発電機が 1 台直ります。</li>
+            </ol>
+            <h3>4 つの通貨</h3>
+            <dl>
+                <dt class="cost-bp">BP</dt><dd>スキルチェックで手に入ります。BP タブの強化に使います。</dd>
+                <dt class="cost-is">IS</dt><dd>発電機を直すと手に入ります。IS タブの強化（自動修理など）に使います。</dd>
+                <dt class="cost-ap">AP</dt><dd>昇華で手に入ります。BP・IS と、その強化を手放す代わりに、ずっと残る強化に使えます。</dd>
+                <dt class="cost-tp">TP</dt><dd>超越で手に入ります。昇華Lv.10 からできます。AP の強化も手放す代わりに、大きな倍率が付きます。</dd>
+            </dl>
+            <p>強化の上の「×1・×10・最大」で、まとめて買えます。スキンは条件を満たすと解放され、設定の「外観」で選べます。この案内は SAVE・LOAD の横の ? のボタンでいつでも開けます。</p>
+            <button type="button" class="save-btn" style="width:100%" onclick="closeGuide()">はじめる</button>
+        </div>
+    </dialog>
+
     <div id="notify" popover="manual">SAVED</div>
 
     <script src="lib/break_infinity.min.js"></script>
-    <script src="save-store.js?v=1.11"></script>
-    <script src="version-history.js?v=1.11"></script>
+    <script src="save-store.js?v=1.12"></script>
+    <script src="version-history.js?v=1.12"></script>
     <script>
-        const APP_VERSION = '1.11'; // version.json と同じ値にする
+        const APP_VERSION = '1.12'; // version.json と同じ値にする
         const SAVE_VERSION = 2; // 2: 資源を Decimal（文字列）で保存
         const AUTO_SAVE_INTERVAL = 10000; // ms
         // Great 判定の幅（度）。5°だと 340°/s で約15ms しかなく、ほぼ狙えなかったため広げた
@@ -1175,15 +1279,18 @@
             },
             ascUpgrades: {
                 ap_gain: 0, auto_check: 0, great_buff: 0, is_boost: 0, needle_stabilizer: 0,
-                skin_unlock: 0,
                 // 昇華拡張
                 asc_speed_boost: 0, asc_bp_multiplier: 0
             },
             traUpgrades: {
                 tra_mult: 0, tra_speed: 0, tra_auto_asc: 0
             },
+            // 昇華・超越でも消えない記録と、解放したスキン
+            stats: { greatCount: 0, maxAscLevel: 0 },
+            unlockedSkins: [],
             activeSkin: 'auto',
-            notation: 'sci' // 数の表記: 'sci'（1.23e15）か 'suffix'（1.23Qa）
+            notation: 'sci', // 数の表記: 'sci'（1.23e15）か 'suffix'（1.23Qa）
+            buyMode: '1' // まとめ買い: '1' / '10' / 'max'
         };
 
         function makeDefaultGame() {
@@ -1223,34 +1330,84 @@
 
         const DEF = {
             bp: {
-                toolbox: { name: "改良工具箱", desc: "修理速度向上。", cost: (l) => Decimal.pow(1.5, n(l)).mul(50).floor(), effect: (l) => n(l) * 0.5, format: (v) => `+${fx(v)}%/s` },
+                toolbox: { name: "改良工具箱", desc: "修理速度向上。", geo: [50, 1.5], effect: (l) => n(l) * 0.5, format: (v) => `+${fx(v)}%/s` },
                 precision: { name: "精密技術", desc: "判定拡大 & 針減速。", cost: (l) => Decimal.pow(1.7, n(l)).mul(100).floor(), effect: (l) => ({ width: n(l) * 8, speed: Math.max(0.4, 1 - n(l) * 0.04) }), format: (v) => `+${v.width}°, x${v.speed.toFixed(2)}`, max: 15 },
-                sc_bonus: { name: "BP収穫", desc: "スキルチェックBP増益。", cost: (l) => Decimal.pow(1.6, n(l)).mul(80).floor(), effect: (l) => n(l) * 0.5, format: (v) => `x${fx(1 + v)}` },
+                sc_bonus: { name: "BP収穫", desc: "スキルチェックBP増益。", geo: [80, 1.6], effect: (l) => n(l) * 0.5, format: (v) => `x${fx(1 + v)}` },
                 sc_frequency: { name: "集中力", desc: "判定発生短縮。", cost: (l) => Decimal.pow(2, n(l)).mul(200).floor(), effect: (l) => n(l) * 200, format: (v) => `-${(v / 1000).toFixed(1)}s`, max: 16 }
             },
             is: {
-                auto_repair: { name: "自動修理装置", desc: "放置修理。", cost: (l) => D(Math.floor(1 + n(l) * 2)), effect: (l) => n(l) * 0.3, format: (v) => `+${fx(v)}%/s` },
-                mastery: { name: "超越的な知識", desc: "全獲得倍率上昇。", cost: (l) => D(Math.floor(5 + n(l) * 5)), effect: (l) => Decimal.pow(1.2, n(l)), format: (v) => `x${fx(v)}` },
-                shard_refinery: { name: "IS精錬所", desc: "IS獲得量向上。", cost: (l) => D(Math.floor(10 + n(l) * 10)), effect: (l) => 1 + n(l) * 1.0, format: (v) => `x${fx(v)}` },
-                repair_overdrive: { name: "修理OS強化", desc: "修理速度倍増。", cost: (l) => D(Math.floor(25 + n(l) * 25)), effect: (l) => 1 + n(l) * 0.5, format: (v) => `x${fx(v)}` },
-                bp_efficiency: { name: "BP循環効率", desc: "BP獲得量向上。", cost: (l) => D(Math.floor(50 + n(l) * 50)), effect: (l) => 1 + n(l) * 0.2, format: (v) => `x${fx(v)}` }
+                auto_repair: { name: "自動修理装置", desc: "放置修理。", geo: [2, 1.3], effect: (l) => n(l) * 0.3, format: (v) => `+${fx(v)}%/s` },
+                mastery: { name: "熟練の知識", desc: "全獲得倍率上昇。", geo: [5, 1.5], effect: (l) => Decimal.pow(1.2, n(l)), format: (v) => `x${fx(v)}` },
+                shard_refinery: { name: "IS精錬所", desc: "IS獲得量向上。", geo: [10, 1.4], effect: (l) => 1 + n(l) * 1.0, format: (v) => `x${fx(v)}` },
+                repair_overdrive: { name: "修理OS強化", desc: "修理速度倍増。", geo: [25, 1.4], effect: (l) => 1 + n(l) * 0.5, format: (v) => `x${fx(v)}` },
+                bp_efficiency: { name: "BP循環効率", desc: "BP獲得量向上。", geo: [50, 1.4], effect: (l) => 1 + n(l) * 0.2, format: (v) => `x${fx(v)}` }
             },
             asc: {
-                ap_gain: { name: "効率的昇華", desc: "AP獲得量増加。", cost: (l) => D(Math.floor(1 + Math.pow(n(l), 1.5))), effect: (l) => 1 + n(l) * 0.2, format: (v) => `x${fx(v)}` },
+                ap_gain: { name: "効率的昇華", desc: "AP獲得量増加。", geo: [1, 1.5], effect: (l) => 1 + n(l) * 0.2, format: (v) => `x${fx(v)}` },
                 auto_check: { name: "自動回避", desc: "失敗時、確率回避。", cost: (l) => D(Math.floor(3 + n(l) * 3)), effect: (l) => Math.min(0.8, n(l) * 0.1), format: (v) => `${(v * 100).toFixed(0)}%`, max: 8 },
-                great_buff: { name: "至高の職人", desc: "Great判定強化。", cost: (l) => D(Math.floor(5 + n(l) * 5)), effect: (l) => 1 + n(l) * 0.5, format: (v) => `x${fx(v)}` },
-                is_boost: { name: "シャード共鳴", desc: "IS獲得量増加。", cost: (l) => D(Math.floor(2 + n(l) * 4)), effect: (l) => 1 + n(l) * 0.5, format: (v) => `x${fx(v)}` },
+                great_buff: { name: "至高の職人", desc: "Great判定強化。", geo: [5, 1.5], effect: (l) => 1 + n(l) * 0.5, format: (v) => `x${fx(v)}` },
+                is_boost: { name: "シャード共鳴", desc: "IS獲得量増加。", geo: [2, 1.5], effect: (l) => 1 + n(l) * 0.5, format: (v) => `x${fx(v)}` },
                 needle_stabilizer: { name: "針の安定化", desc: "針の開始位置。", cost: (l) => D(Math.floor(10 + n(l) * 10)), effect: (l) => Math.min(90, n(l) * 15), format: (v) => `+${v}°`, max: 6 },
-                skin_unlock: { name: "外装拡張", desc: "新スキン解放。", cost: (l) => D([2, 5, 12, 25, 40, 60, 99][n(l)] || 999), effect: (l) => n(l), format: (v) => `Lv.${v}`, max: 7 },
-                asc_speed_boost: { name: "次元修理", desc: "全修理速度を大幅強化。", cost: (l) => D(Math.floor(15 + n(l) * 15)), effect: (l) => Decimal.pow(2, n(l)), format: (v) => `x${fx(v, 0)}` },
-                asc_bp_multiplier: { name: "次元BP倍率", desc: "全BP獲得を大幅強化。", cost: (l) => D(Math.floor(20 + n(l) * 20)), effect: (l) => Decimal.pow(3, n(l)), format: (v) => `x${fx(v, 0)}` }
+                asc_speed_boost: { name: "次元修理", desc: "全修理速度を大幅強化。", geo: [15, 2.5], effect: (l) => Decimal.pow(2, n(l)), format: (v) => `x${fx(v, 0)}` },
+                asc_bp_multiplier: { name: "次元BP倍率", desc: "全BP獲得を大幅強化。", geo: [20, 2], effect: (l) => Decimal.pow(3, n(l)), format: (v) => `x${fx(v, 0)}` }
             },
             tra: {
-                tra_mult: { name: "魂の渇望", desc: "全リソース獲得倍率強化。", cost: (l) => Decimal.pow(10, n(l)), effect: (l) => Decimal.pow(10, n(l)), format: (v) => `x${f(v)}` },
-                tra_speed: { name: "次元の加速", desc: "修理の基礎速度を強化。", cost: (l) => Decimal.pow(5, n(l)).mul(5).floor(), effect: (l) => n(l) * 1.0, format: (v) => `+${fx(v)}%/s` },
+                tra_mult: { name: "魂の渇望", desc: "全リソース獲得倍率強化。", geo: [1, 10], effect: (l) => Decimal.pow(10, n(l)), format: (v) => `x${f(v)}` },
+                tra_speed: { name: "次元の加速", desc: "修理の基礎速度を強化。", geo: [5, 5], effect: (l) => n(l) * 1.0, format: (v) => `+${fx(v)}%/s` },
                 tra_auto_asc: { name: "自動昇華", desc: "条件を満たし次第、自動で昇華。", cost: () => D(100), effect: (l) => n(l) > 0, format: (v) => v ? "有効" : "無効", max: 1 }
             }
         };
+
+        // geo: [a, r] は「a × r^レベル」で値段が倍々に上がるもの。倍率が掛け算で増えても買い切れないように、値段も掛け算で上げる
+        Object.values(DEF).forEach(cat => Object.values(cat).forEach(d => {
+            if (d.geo) d.cost = (l) => Decimal.pow(d.geo[1], n(l)).mul(d.geo[0]).floor();
+        }));
+
+        // ===== まとめ買い =====
+        const LEVEL_CAP = 1e15; // レベルはふつうの数で持つので、細かさが崩れない所で止める
+        // lv から k レベル分の値段の合計。少ないときは 1 つずつ足し、多いときは等比の和で求める（切り捨て分だけ多めに見積もる）
+        function costSum(def, lv, k) {
+            if (k <= 50 || !def.geo) {
+                let sum = D(0);
+                for (let i = 0; i < k; i++) sum = sum.add(def.cost(lv + i));
+                return sum;
+            }
+            const [a, r] = def.geo;
+            return Decimal.pow(r, lv).mul(a).mul(Decimal.pow(r, k).sub(1)).div(r - 1);
+        }
+        // 今の持ち物で買えるレベル数（上限 limit）
+        function affordable(def, lv, money, limit) {
+            if (limit <= 0) return 0;
+            let k = 0;
+            if (def.geo) {
+                const [, r] = def.geo;
+                const first = D(def.cost(lv));
+                if (money.lt(first)) return 0;
+                const t = money.mul(r - 1).div(Decimal.max(first, 1)).add(1);
+                k = Math.min(limit, Math.floor(t.log10() / Math.log10(r)));
+                if (k > 50) { while (k > 0 && costSum(def, lv, k).gt(money)) k = Math.floor(k * 0.99); return k; }
+            }
+            // 少ないときは 1 つずつ確かめる
+            k = 0; let sum = D(0);
+            while (k < Math.min(limit, 60)) {
+                const c = D(def.cost(lv + k));
+                if (sum.add(c).gt(money)) break;
+                sum = sum.add(c); k++;
+            }
+            return k;
+        }
+        // 押したときに何レベル買い、いくら払うか
+        function buyPlan(cat, id) {
+            const def = DEF[cat][id]; const { store, curr } = CAT[cat];
+            const lv = n(game[store][id]);
+            const remaining = Math.min(def.max ? def.max - lv : Infinity, LEVEL_CAP - lv);
+            if (remaining <= 0) return { lv, k: 0, cost: D(0), isMax: true, canBuy: false };
+            let k;
+            if (game.buyMode === 'max') k = Math.max(1, affordable(def, lv, game[curr], remaining));
+            else k = Math.min(remaining, game.buyMode === '10' ? 10 : 1);
+            const cost = costSum(def, lv, k);
+            return { lv, k, cost, isMax: false, canBuy: game[curr].gte(cost) };
+        }
 
         // タブ（カテゴリ）ごとの保存先と通貨
         const CAT = {
@@ -1260,24 +1417,39 @@
             tra: { store: 'traUpgrades', curr: 'tp' }
         };
 
-        // auto・light・default は最初から選べる（明るさの切り替え）。ほかは昇華の「外装拡張」で解放
+        // auto・light・default は最初から選べる（明るさの切り替え）。ほかは条件を満たすと解放され、昇華・超越でも消えない
+        const maxAsc = () => Math.max(n(game.stats.maxAscLevel), n(game.ascensionLevel));
         const SKINS = {
-            auto: { name: "端末に合わせる", class: "skin-auto", unlocked: () => true },
-            light: { name: "Light", class: "skin-light", unlocked: () => true },
-            default: { name: "Dark", class: "skin-default", unlocked: () => true },
-            blood: { name: "Blood", class: "skin-blood", unlocked: () => n(game.ascUpgrades.skin_unlock) >= 1 },
-            neon: { name: "Neon", class: "skin-neon", unlocked: () => n(game.ascUpgrades.skin_unlock) >= 2 },
-            void: { name: "Void", class: "skin-void", unlocked: () => n(game.ascUpgrades.skin_unlock) >= 3 },
-            cute: { name: "Kawaii", class: "skin-cute", unlocked: () => n(game.ascUpgrades.skin_unlock) >= 4 },
-            midnight: { name: "Midnight", class: "skin-midnight", unlocked: () => n(game.ascUpgrades.skin_unlock) >= 5 },
-            golden: { name: "Golden", class: "skin-golden", unlocked: () => n(game.ascUpgrades.skin_unlock) >= 6 },
-            emerald: { name: "Emerald", class: "skin-emerald", unlocked: () => n(game.ascUpgrades.skin_unlock) >= 7 }
+            auto: { name: "端末に合わせる", class: "skin-auto", always: true },
+            light: { name: "Light", class: "skin-light", always: true },
+            default: { name: "Dark", class: "skin-default", always: true },
+            blood: { name: "Blood", class: "skin-blood", hint: () => "初めて昇華する", cond: () => maxAsc() >= 1 || n(game.transcendenceLevel) >= 1 },
+            neon: { name: "Neon", class: "skin-neon", hint: () => `GREAT を 100 回出す。いまは ${Math.min(100, n(game.stats.greatCount))} 回`, cond: () => n(game.stats.greatCount) >= 100 },
+            void: { name: "Void", class: "skin-void", hint: () => `発電機を合わせて 1000 台直す。いまは ${f(Decimal.min(1000, game.totalGenFinished))} 台`, cond: () => game.totalGenFinished.gte(1000) },
+            cute: { name: "Kawaii", class: "skin-cute", hint: () => `昇華Lv.5 に届く。いまは Lv.${maxAsc()}`, cond: () => maxAsc() >= 5 || n(game.transcendenceLevel) >= 1 },
+            midnight: { name: "Midnight", class: "skin-midnight", hint: () => "初めて超越する", cond: () => n(game.transcendenceLevel) >= 1 },
+            golden: { name: "Golden", class: "skin-golden", hint: () => `GREAT を 1000 回出す。いまは ${Math.min(1000, n(game.stats.greatCount))} 回`, cond: () => n(game.stats.greatCount) >= 1000 },
+            emerald: { name: "Emerald", class: "skin-emerald", hint: () => `超越を 3 回する。いまは ${n(game.transcendenceLevel)} 回`, cond: () => n(game.transcendenceLevel) >= 3 }
         };
+        // 前の版で昇華の「外装拡張」を買った人は、買った段の数だけ順に解放済みにする
+        const OLD_SKIN_ORDER = ['blood', 'neon', 'void', 'cute', 'midnight', 'golden', 'emerald'];
+        Object.entries(SKINS).forEach(([id, s]) => s.unlocked = () => !!s.always || game.unlockedSkins.includes(id));
+
+        // 条件を満たしたスキンを解放して知らせる
+        function checkSkinUnlocks() {
+            const got = Object.keys(SKINS).filter(id => !SKINS[id].always && !game.unlockedSkins.includes(id) && SKINS[id].cond());
+            if (!got.length) return;
+            game.unlockedSkins.push(...got);
+            notify(`スキン「${got.map(id => SKINS[id].name).join('」「')}」を解放`);
+            renderSettings();
+            saveGame();
+        }
 
         // アイコンの形（SVG）。HTML の <span data-icon="名前"> に起動時に入れる
         const ICON_PATHS = {
             gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
-            close: '<path d="M6 6l12 12M18 6L6 18"/>'
+            close: '<path d="M6 6l12 12M18 6L6 18"/>',
+            help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.3-2.5 3.9"/><path d="M12 17h.01"/>'
         };
         function icon(name) {
             return `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name]}</svg>`;
@@ -1336,8 +1508,10 @@
             SaveStore.requestPersist();
             if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => { });
             // 外側を押すと閉じる。開いた直後の押し続け・連打では閉じない
-            const dlg = document.getElementById('settings');
-            dlg.addEventListener('click', (e) => { if (e.target === dlg && performance.now() - settingsOpenedAt > 400) closeSettings(); });
+            document.querySelectorAll('dialog.settings-dialog').forEach(dlg =>
+                dlg.addEventListener('click', (e) => { if (e.target === dlg && performance.now() - settingsOpenedAt > 400) dlg.close(); }));
+            setBuyMode(game.buyMode);
+            if (temp.firstRun) openGuide(); // 初めて遊ぶ人にだけ、遊び方を出す
             document.getElementById('app-version').textContent = `v${APP_VERSION}`;
             VersionHistory.attach(document.getElementById('app-version'), 'version.json');
             requestAnimationFrame(gameLoop);
@@ -1362,13 +1536,13 @@
             // Space はフォーカス中のボタン（LOAD・リセットなど）を押さないよう、押下・離上とも既定動作を止める
             window.addEventListener('keydown', (e) => {
                 if (e.code !== 'Space') return;
-                if (document.getElementById('settings').open || /^(TEXTAREA|INPUT)$/.test(e.target.tagName)) return; // 設定の画面では、ふつうに入力・ボタン操作させる
+                if (document.querySelector('dialog[open]') || /^(TEXTAREA|INPUT)$/.test(e.target.tagName)) return; // 設定や案内の画面では、ふつうに入力・ボタン操作させる
                 e.preventDefault();
                 if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
                 if (!e.repeat) startRepair();
             });
             window.addEventListener('keyup', (e) => {
-                if (e.code !== 'Space' || document.getElementById('settings').open || /^(TEXTAREA|INPUT)$/.test(e.target.tagName)) return;
+                if (e.code !== 'Space' || document.querySelector('dialog[open]') || /^(TEXTAREA|INPUT)$/.test(e.target.tagName)) return;
                 e.preventDefault(); stopRepair();
             });
         }
@@ -1429,6 +1603,7 @@
             temp.skillCheckActive = false;
 
             if (angle >= temp.greatRange[0] && angle <= temp.greatRange[1]) {
+                game.stats.greatCount = n(game.stats.greatCount) + 1;
                 game.bp = game.bp.add(D(1000).mul(mult).mul(bpBonus * gMult).mul(getBPMultiplier()));
                 addProgress(D(25).mul(mult).mul(gMult).mul(getRepairSpeedMultiplier()));
                 notify("GREAT!");
@@ -1505,28 +1680,36 @@
         function switchTab(t) { temp.activeTab = t; document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.classList.contains(t + '-tab'))); renderUpgrades(); }
 
         // アップグレードカード 1 枚分の HTML
-        function upgradeCardHTML(cat, id) {
-            const def = DEF[cat][id]; const { store, curr } = CAT[cat];
-            const lv = n(game[store][id]);
-            const isMax = !!def.max && lv >= def.max;
-            const cost = isMax ? D(0) : D(def.cost(lv));
-            const canBuy = !isMax && game[curr].gte(cost);
-            return `<div class="upgrade-card ${canBuy ? '' : 'disabled'}" data-cost="${cost.toString()}" data-currency="${curr}" ${isMax ? 'data-max="true"' : ''} onclick="buyUpgrade('${cat}','${id}')">
-                <div class="upgrade-header"><span class="upgrade-name">${def.name}</span><span class="upgrade-level">${isMax ? 'MAX' : 'Lv.' + lv}</span></div>
+        function upgradeCardInner(cat, id, p) {
+            const def = DEF[cat][id]; const { curr } = CAT[cat];
+            const lvText = p.lv >= 1e6 ? f(p.lv) : p.lv;
+            return `<div class="upgrade-header"><span class="upgrade-name">${def.name}</span><span class="upgrade-level">${p.isMax ? 'MAX' : 'Lv.' + lvText}</span></div>
                 <div class="upgrade-desc">${def.desc}</div>
-                <div class="upgrade-effect">現在: ${def.format(def.effect(lv))} ${isMax ? '' : '<span style="opacity:0.4">→</span> 次: ' + def.format(def.effect(lv + 1))}</div>
-                <div class="upgrade-footer"><span class="cost-label cost-${curr}">${isMax ? 'MAX' : f(cost) + ' ' + curr.toUpperCase()}</span></div></div>`;
+                <div class="upgrade-effect">現在: ${def.format(def.effect(p.lv))} ${p.isMax ? '' : '<span style="opacity:0.4">→</span> ' + (p.k > 1 ? `Lv.${p.lv + p.k >= 1e6 ? f(p.lv + p.k) : p.lv + p.k} で` : '次') + ': ' + def.format(def.effect(p.lv + p.k))}</div>
+                <div class="upgrade-footer"><span class="cost-label cost-${curr}">${p.isMax ? 'MAX' : (p.k > 1 ? `×${f(p.k)}　` : '') + f(p.cost) + ' ' + curr.toUpperCase()}</span></div>`;
+        }
+        const planSig = (p) => `${p.lv}|${p.k}|${p.cost.toString()}|${p.isMax}|${game.notation}`;
+
+        // アップグレードカード 1 枚分の HTML（値段と買う数は refreshUpgradeStates で持ち物に合わせて書き直す）
+        function upgradeCardHTML(cat, id) {
+            const p = buyPlan(cat, id);
+            return `<div class="upgrade-card ${p.canBuy ? '' : 'disabled'}" data-cat="${cat}" data-id="${id}" data-sig="${planSig(p)}" onclick="buyUpgrade('${cat}','${id}')">
+                ${upgradeCardInner(cat, id, p)}</div>`;
         }
 
         function buyUpgrade(cat, id) {
-            const def = DEF[cat][id]; const { store, curr } = CAT[cat];
-            const lv = n(game[store][id]);
-            if (def.max && lv >= def.max) return;
-            const cost = D(def.cost(lv));
-            if (!game[curr].gte(cost)) return;
-            game[curr] = game[curr].sub(cost);
-            game[store][id] = lv + 1;
+            const { store, curr } = CAT[cat];
+            const p = buyPlan(cat, id);
+            if (!p.canBuy || p.k <= 0) return;
+            game[curr] = Decimal.max(0, game[curr].sub(p.cost));
+            game[store][id] = p.lv + p.k;
             renderUpgrades(); updateUI(); saveGame();
+        }
+
+        function setBuyMode(m) {
+            game.buyMode = ['1', '10', 'max'].includes(m) ? m : '1';
+            document.querySelectorAll('[data-buy]').forEach(b => b.classList.toggle('active', b.dataset.buy === game.buyMode));
+            renderUpgrades(); saveGame();
         }
 
         function renderUpgrades() {
@@ -1557,7 +1740,7 @@
             return `<div style="margin-top:5px; border-bottom: 1px solid var(--accent-tra); padding-bottom:8px; font-size:0.8rem; color:var(--accent-tra); font-weight:bold; margin-bottom:10px;">超越</div>
                 <div class="upgrade-card ${canTra ? '' : 'disabled'}" data-req-asc="10" style="border: 2px solid var(--accent-tra); background: rgba(255,255,0,0.05); margin-bottom:15px;">
                 <h3 style="color: var(--accent-tra); margin-bottom: 5px; font-size:0.9rem;">世界の超越</h3>
-                <p style="font-size: 0.7rem; line-height: 1.4; margin-bottom: 8px;">APアップグレードを含む全てを捧げ、TPを獲得します。<br>
+                <p style="font-size: 0.7rem; line-height: 1.4; margin-bottom: 8px;">APアップグレードを含む全てを捧げ、TPを獲得します。スキンは残ります。<br>
                 獲得可能: <strong style="color:var(--accent-tra)">+${f(getTPGain())} TP</strong></p>
                 <p style="font-size: 0.6rem; color: var(--text-dim); margin-bottom: 8px;">条件: 昇華Lv.10 到達。いまは Lv.${game.ascensionLevel}</p>
                 <button class="save-btn action-btn" style="background: var(--accent-tra); padding: 10px;" onclick="doTranscendence()">超越を実行</button>
@@ -1583,12 +1766,23 @@
             document.getElementById('settings').showModal();
         }
         function closeSettings() { document.getElementById('settings').close(); }
+        function openGuide() {
+            stopRepair();
+            settingsOpenedAt = performance.now();
+            document.getElementById('guide').showModal();
+        }
+        function closeGuide() { document.getElementById('guide').close(); }
 
         function renderSettings() {
             const box = document.getElementById('skin-selector');
             if (!box) return;
             box.innerHTML = Object.keys(SKINS).filter(id => SKINS[id].unlocked())
                 .map(id => `<button type="button" class="skin-opt ${game.activeSkin === id ? 'active' : ''}" onclick="applySkin('${id}')">${SKINS[id].name}</button>`).join('');
+            const locked = Object.keys(SKINS).filter(id => !SKINS[id].unlocked());
+            document.getElementById('skin-locked').innerHTML = locked.length
+                ? locked.map(id => `<li><b>${SKINS[id].name}</b><span>${SKINS[id].hint()}</span></li>`).join('')
+                : '';
+            document.getElementById('skin-locked-title').hidden = !locked.length;
             document.querySelectorAll('[data-notation]').forEach(b => b.classList.toggle('active', b.dataset.notation === game.notation));
         }
 
@@ -1649,6 +1843,7 @@
             if (!game.genFinished.gte(getAscReq())) return;
             game.ap = game.ap.add(getAPGain());
             game.ascensionLevel++;
+            game.stats.maxAscLevel = Math.max(n(game.stats.maxAscLevel), game.ascensionLevel);
             game.bp = D(0); game.is = D(0); game.genFinished = D(0); game.progress = 0;
             Object.keys(game.upgrades).forEach(k => game.upgrades[k] = 0);
             saveGame(); updateUI(); switchTab('bp');
@@ -1663,7 +1858,6 @@
             game.ascensionLevel = 0; game.progress = 0;
             Object.keys(game.upgrades).forEach(k => game.upgrades[k] = 0);
             Object.keys(game.ascUpgrades).forEach(k => game.ascUpgrades[k] = 0);
-            applySkin(game.activeSkin, true); // 解放が外れたスキンは Dark に戻る
             saveGame();
             updateUI();
             switchTab('bp');
@@ -1701,6 +1895,7 @@
                 traTab.style.display = shouldShow ? 'block' : 'none';
                 if (!shouldShow && temp.activeTab === 'tra') switchTab('bp');
             }
+            checkSkinUnlocks();
             refreshUpgradeStates();
         }
 
@@ -1712,6 +1907,14 @@
                 const reqAsc = card.getAttribute('data-req-asc');
                 const isMax = card.getAttribute('data-max') === 'true';
 
+                const cat = card.getAttribute('data-cat');
+                if (cat) {
+                    const id = card.getAttribute('data-id');
+                    const p = buyPlan(cat, id); const sig = planSig(p);
+                    if (card.getAttribute('data-sig') !== sig) { card.innerHTML = upgradeCardInner(cat, id, p); card.setAttribute('data-sig', sig); }
+                    card.classList.toggle('disabled', !p.canBuy);
+                    return;
+                }
                 let canAfford = !isMax;
                 if (canAfford && cost !== null && curr !== null) canAfford = game[curr].gte(toDec(cost));
                 if (canAfford && reqGen !== null) canAfford = game.genFinished.gte(toDec(reqGen));
@@ -1728,7 +1931,11 @@
             game.ascensionLevel = n(game.ascensionLevel);
             game.transcendenceLevel = n(game.transcendenceLevel);
             ['upgrades', 'ascUpgrades', 'traUpgrades'].forEach(s => Object.keys(game[s]).forEach(k => game[s][k] = n(game[s][k])));
-            if (!SKINS[game.activeSkin]) game.activeSkin = 'default';
+            game.stats.greatCount = n(game.stats.greatCount);
+            game.stats.maxAscLevel = Math.max(n(game.stats.maxAscLevel), game.ascensionLevel);
+            game.unlockedSkins = [...new Set((Array.isArray(game.unlockedSkins) ? game.unlockedSkins : []).filter(id => SKINS[id] && !SKINS[id].always))];
+            if (!['1', '10', 'max'].includes(game.buyMode)) game.buyMode = '1';
+            if (!SKINS[game.activeSkin] || !SKINS[game.activeSkin].unlocked()) game.activeSkin = 'default';
             if (game.notation !== 'suffix') game.notation = 'sci';
             game.saveVersion = SAVE_VERSION;
         }
@@ -1748,7 +1955,9 @@
             if (!p || typeof p !== 'object') throw new Error('invalid save');
             game = makeDefaultGame();
             Object.keys(DEFAULT_GAME).forEach(k => {
-                if (DEFAULT_GAME[k] !== null && typeof DEFAULT_GAME[k] === 'object') {
+                if (Array.isArray(DEFAULT_GAME[k])) {
+                    game[k] = Array.isArray(p[k]) ? [...p[k]] : [];
+                } else if (DEFAULT_GAME[k] !== null && typeof DEFAULT_GAME[k] === 'object') {
                     game[k] = { ...DEFAULT_GAME[k], ...(p[k] || {}) };
                 } else if (p[k] !== undefined) {
                     game[k] = p[k];
@@ -1756,6 +1965,10 @@
             });
             // 前から遊んでいる人は、外観の既定（端末に合わせる）に変えずに今までの暗い見た目のままにする
             if (p.activeSkin === undefined) game.activeSkin = 'default';
+            // 前の版の「外装拡張」（昇華のアップグレード）を、解放済みのスキンに置き換える
+            const oldSkinLv = n(p.ascUpgrades && p.ascUpgrades.skin_unlock);
+            OLD_SKIN_ORDER.slice(0, oldSkinLv).forEach(id => { if (!game.unlockedSkins.includes(id)) game.unlockedSkins.push(id); });
+            ['upgrades', 'ascUpgrades', 'traUpgrades'].forEach(st => Object.keys(game[st]).forEach(key => { if (!(key in DEFAULT_GAME[st])) delete game[st][key]; }));
             sanitizeState();
             return p;
         }
@@ -1767,6 +1980,7 @@
             // 読めなかった主のセーブは消さずに残す
             if (res.corruptRaw) SaveStore.keepCorrupt(res.corruptRaw);
             if (!res.raw) {
+                if (!res.corruptRaw) temp.firstRun = true;
                 if (res.corruptRaw) setTimeout(() => notify("セーブデータ破損: 初期化しました"), 0);
                 return;
             }
