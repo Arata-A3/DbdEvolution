@@ -43,12 +43,65 @@
             --key-bg: rgba(0, 0, 0, 0.2);
             --key-border-color: rgba(0, 0, 0, 0.4);
             --panel-item-bg: rgba(128, 128, 128, 0.1);
+            --tp-glow: 0 0 10px var(--accent-tra);
+            color-scheme: dark;
         }
 
         /* スキン設定 */
         .skin-default {
             --accent-bp: #ff4d00;
             --bg-gradient: radial-gradient(circle at center, #1a1a1a 0%, #080808 100%);
+        }
+
+        /* ライト。端末に合わせる（skin-auto）は、端末がライトのときだけ同じ色にする */
+        .skin-light {
+            --bg-color: #f4f4f6;
+            --panel-color: #ffffff;
+            --card-bg: #ffffff;
+            --accent-bp: #e65100;
+            --accent-is: #00838f;
+            --accent-asc: #c21fc2;
+            --accent-tra: #a07c00;
+            --text-color: #1d1d22;
+            --text-dim: #5f5f68;
+            --needle-color: #222;
+            --sc-target-color: rgba(0, 0, 0, 0.18);
+            --sc-great-color: #222;
+            --sc-border-color: rgba(0, 0, 0, 0.12);
+            --panel-border: 1px solid rgba(0, 0, 0, 0.12);
+            --progress-bg: rgba(0, 0, 0, 0.08);
+            --key-bg: #fff;
+            --key-border-color: rgba(0, 0, 0, 0.25);
+            --panel-item-bg: rgba(0, 0, 0, 0.05);
+            --tp-glow: none;
+            --bg-gradient: radial-gradient(circle at center, #ffffff 0%, #e9e9ee 100%);
+            color-scheme: light;
+        }
+
+        @media (prefers-color-scheme: light) {
+            .skin-auto {
+                --bg-color: #f4f4f6;
+                --panel-color: #ffffff;
+                --card-bg: #ffffff;
+                --accent-bp: #e65100;
+                --accent-is: #00838f;
+                --accent-asc: #c21fc2;
+                --accent-tra: #a07c00;
+                --text-color: #1d1d22;
+                --text-dim: #5f5f68;
+                --needle-color: #222;
+                --sc-target-color: rgba(0, 0, 0, 0.18);
+                --sc-great-color: #222;
+                --sc-border-color: rgba(0, 0, 0, 0.12);
+                --panel-border: 1px solid rgba(0, 0, 0, 0.12);
+                --progress-bg: rgba(0, 0, 0, 0.08);
+                --key-bg: #fff;
+                --key-border-color: rgba(0, 0, 0, 0.25);
+                --panel-item-bg: rgba(0, 0, 0, 0.05);
+                --tp-glow: none;
+                --bg-gradient: radial-gradient(circle at center, #ffffff 0%, #e9e9ee 100%);
+                color-scheme: light;
+            }
         }
 
         .skin-blood {
@@ -148,6 +201,11 @@
             -webkit-user-select: none;
             -webkit-touch-callout: none;
             -webkit-tap-highlight-color: transparent;
+            word-break: auto-phrase;
+            line-break: strict;
+            overflow-wrap: break-word;
+            text-wrap: pretty;
+            font-variant-numeric: tabular-nums;
         }
 
         button,
@@ -204,6 +262,9 @@
         .currency .value {
             font-size: 1.1rem;
             font-weight: bold;
+            white-space: nowrap;
+            min-width: 4.7em;
+            text-align: right;
         }
 
         .bp-val {
@@ -220,7 +281,7 @@
 
         .tp-val {
             color: var(--accent-tra);
-            text-shadow: 0 0 10px var(--accent-tra);
+            text-shadow: var(--tp-glow);
         }
 
         main {
@@ -513,18 +574,160 @@
             color: inherit;
         }
 
+        /* 通知はポップオーバーで出し、設定の画面を開いているときもその手前に出す */
         #notify {
             position: fixed;
+            inset: auto;
+            margin: 0;
             bottom: 20px;
             left: 50%;
             transform: translateX(-50%);
+            width: max-content;
+            max-width: min(92vw, 420px);
             background: rgba(0, 0, 0, 0.8);
             color: #fff;
+            border: none;
             padding: 10px 20px;
             border-radius: 20px;
             opacity: 0;
-            transition: 0.3s;
+            transition: opacity 0.3s;
             z-index: 100;
+            pointer-events: none;
+        }
+
+        .icon {
+            width: 1.2em;
+            height: 1.2em;
+            vertical-align: -0.25em;
+        }
+
+        .settings-btn {
+            flex: 0 0 auto;
+            display: grid;
+            place-items: center;
+            padding: 5px 8px;
+        }
+
+        /* 設定の画面 */
+        .settings-dialog {
+            margin: auto;
+            width: min(92vw, 420px);
+            max-height: 86dvh;
+            padding: 0;
+            border: var(--panel-border);
+            border-radius: 12px;
+            background: var(--panel-color);
+            color: var(--text-color);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+            font-family: inherit;
+        }
+
+        .settings-dialog::backdrop {
+            background: rgba(0, 0, 0, 0.5);
+        }
+
+        .settings-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 8px 10px 16px;
+            border-bottom: var(--panel-border);
+        }
+
+        .settings-head h2 {
+            font-size: 1rem;
+        }
+
+        .icon-btn {
+            width: 36px;
+            height: 36px;
+            display: grid;
+            place-items: center;
+            border: none;
+            border-radius: 8px;
+            background: none;
+            color: inherit;
+            cursor: pointer;
+        }
+
+        .settings-body {
+            padding: 4px 16px 16px;
+            overflow-y: auto;
+            max-height: calc(86dvh - 60px);
+        }
+
+        .settings-body h3 {
+            margin: 14px 0 6px;
+            font-size: 0.8rem;
+            color: var(--text-dim);
+        }
+
+        .settings-body p {
+            font-size: 0.75rem;
+            line-height: 1.6;
+            color: var(--text-dim);
+            margin-bottom: 8px;
+        }
+
+        .choice-row {
+            display: flex;
+            gap: 6px;
+        }
+
+        .choice-btn {
+            flex: 1;
+            padding: 8px 6px;
+            border: 1px solid rgba(128, 128, 128, 0.3);
+            border-radius: 8px;
+            background: var(--panel-item-bg);
+            color: inherit;
+            font-size: 0.8rem;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .choice-btn small {
+            display: block;
+            font-weight: normal;
+            font-size: 0.7rem;
+            color: var(--text-dim);
+        }
+
+        .choice-btn.active {
+            background: var(--accent-bp);
+            border-color: transparent;
+            color: #000;
+        }
+
+        .choice-btn.active small {
+            color: #000;
+        }
+
+        .settings-body .save-btn {
+            padding: 9px;
+            font-size: 0.8rem;
+        }
+
+        .settings-body textarea {
+            width: 100%;
+            height: 70px;
+            margin-bottom: 6px;
+            padding: 6px;
+            font-family: monospace;
+            font-size: 0.7rem;
+            border: var(--panel-border);
+            border-radius: 6px;
+            background: var(--panel-item-bg);
+            color: inherit;
+            resize: vertical;
+            user-select: text;
+            -webkit-user-select: text;
+            word-break: break-all;
+        }
+
+        .danger-btn {
+            background: rgba(255, 0, 0, 0.1) !important;
+            color: #e33 !important;
         }
 
         .controls-info {
@@ -595,6 +798,9 @@
 
         .skin-opt {
             padding: 3px 8px;
+            background: none;
+            color: inherit;
+            font-family: inherit;
             border: 1px solid rgba(128, 128, 128, 0.3);
             border-radius: 12px;
             cursor: pointer;
@@ -653,6 +859,7 @@
 
             .currency .value {
                 font-size: 0.9rem;
+                min-width: 3.4em;
             }
 
             main {
@@ -733,8 +940,8 @@
             }
         }
 
-        /* 画面がとても狭いとき（幅 380px 未満）はタイトルを隠して通貨表示を広げる */
-        @media (max-width: 380px) {
+        /* スマホの縦向き（幅 430px 以下）はタイトルを隠して通貨表示を広げる */
+        @media (max-width: 430px) {
             header h1 {
                 display: none;
             }
@@ -808,6 +1015,13 @@
 </head>
 
 <body id="app-body">
+    <script>
+        // 読み込み中に色が一瞬入れ替わらないよう、保存した外観を描く前に当てる
+        try {
+            const s = JSON.parse(localStorage.getItem('dbd_evolution_v6_final_stabilized') || '{}').activeSkin;
+            document.body.className = 'skin-' + (typeof s === 'string' && /^[a-z]+$/.test(s) ? s : 'auto');
+        } catch (e) { document.body.className = 'skin-auto'; }
+    </script>
     <div id="app">
         <header>
             <h1>DbD Evolution</h1>
@@ -869,28 +1083,57 @@
                     <div class="save-group">
                         <button class="save-btn" onclick="saveGame(true)">SAVE</button>
                         <button class="save-btn" onclick="loadAndRefresh()">LOAD</button>
+                        <button class="save-btn settings-btn" onclick="openSettings()" aria-label="設定" title="設定"><span data-icon="gear"></span></button>
                     </div>
                     <div id="status-info"
                         style="font-size: 0.65rem; color: var(--text-dim); text-align: center; margin: 5px 0; border-top: 1px solid rgba(128,128,128,0.1); padding-top: 5px;">
                         <span id="next-asc-info"></span><br>
                         <span id="total-asc-info"></span>
                     </div>
-                    <button class="save-btn" onclick="fullResetInternal()"
-                        style="background: rgba(255,0,0,0.1); color: #f55; margin-top: 5px;">【完全リセット】データを全て消去</button>
                     <div id="app-version" style="font-size: 0.65rem; color: var(--text-dim); text-align: center; margin-top: 8px;"></div>
                 </div>
             </div>
         </main>
     </div>
 
-    <div id="notify">SAVED</div>
+    <dialog id="settings" class="settings-dialog">
+        <div class="settings-head">
+            <h2>設定</h2>
+            <button type="button" class="icon-btn" onclick="closeSettings()" aria-label="閉じる"><span data-icon="close"></span></button>
+        </div>
+        <div class="settings-body">
+            <h3>外観</h3>
+            <div class="skin-selector" id="skin-selector"></div>
+            <h3>数の表記</h3>
+            <div class="choice-row">
+                <button type="button" class="choice-btn" data-notation="sci" onclick="setNotation('sci')">指数<small>1.23e15</small></button>
+                <button type="button" class="choice-btn" data-notation="suffix" onclick="setNotation('suffix')">単位<small>1.23Qa</small></button>
+            </div>
+            <h3>セーブ</h3>
+            <p>自動で保存し、予備も残しています。ブラウザのデータを消すときや、別の端末で続けるときは書き出してください。</p>
+            <div class="save-group">
+                <button type="button" class="save-btn" onclick="exportSaveFile()">ファイルに書き出す</button>
+                <button type="button" class="save-btn" onclick="copySaveCode()">セーブコードをコピー</button>
+            </div>
+            <h3>読み込み</h3>
+            <textarea id="import-text" placeholder="セーブコードを貼り付け"></textarea>
+            <div class="save-group">
+                <button type="button" class="save-btn" onclick="importFromText()">コードを読み込む</button>
+                <button type="button" class="save-btn" onclick="document.getElementById('import-file').click()">ファイルを読み込む</button>
+                <input type="file" id="import-file" accept=".txt,text/plain" hidden onchange="importFromFile(this)">
+            </div>
+            <h3>データの消去</h3>
+            <button type="button" class="save-btn danger-btn" style="width:100%" onclick="fullResetInternal()">データを全て消去</button>
+        </div>
+    </dialog>
+
+    <div id="notify" popover="manual">SAVED</div>
 
     <script src="lib/break_infinity.min.js"></script>
-    <script src="version-history.js?v=1.9"></script>
+    <script src="save-store.js?v=1.10"></script>
+    <script src="version-history.js?v=1.10"></script>
     <script>
-        const APP_VERSION = '1.9'; // version.json と同じ値にする
-        const SAVE_FINAL_KEY = 'dbd_evolution_v6_final_stabilized';
-        const LEGACY_SAVE_KEY = 'dbd_inc_evolution_ultra_v4';
+        const APP_VERSION = '1.10'; // version.json と同じ値にする
         const SAVE_VERSION = 2; // 2: 資源を Decimal（文字列）で保存
         const AUTO_SAVE_INTERVAL = 10000; // ms
         // Great 判定の幅（度）。5°だと 340°/s で約15ms しかなく、ほぼ狙えなかったため広げた
@@ -929,7 +1172,8 @@
             traUpgrades: {
                 tra_mult: 0, tra_speed: 0, tra_auto_asc: 0
             },
-            activeSkin: 'default'
+            activeSkin: 'auto',
+            notation: 'sci' // 数の表記: 'sci'（1.23e15）か 'suffix'（1.23Qa）
         };
 
         function makeDefaultGame() {
@@ -939,15 +1183,22 @@
         }
 
         let game = makeDefaultGame();
-        let temp = { isRepairing: false, skillCheckActive: false, needleAngle: 0, needleStartAngle: 0, needleStartTime: 0, targetRange: [0, 0], greatRange: [0, 0], activeTab: 'bp', scTimer: null, resetting: false };
+        let temp = { isRepairing: false, skillCheckActive: false, needleAngle: 0, needleStartAngle: 0, needleStartTime: 0, targetRange: [0, 0], greatRange: [0, 0], activeTab: 'bp', scTimer: null, resetting: false, loaded: false };
         let lastTime = 0;
 
         // 安全に数値を取得（NaN対策）。レベルなど普通の数値用
         function n(val, fallback = 0) { return (typeof val === 'number' && Number.isFinite(val)) ? val : fallback; }
 
-        // 整数表示（1e5 以上は指数表記。指数自体が巨大なら e1.23e6 のように表示）
+        // 整数表示。指数の表記: 1e5 以上は 1.23e5（指数自体が巨大なら e1.23e6）。単位の表記: 1000 以上は 1.23K〜Qi、それより大きいと指数
+        const SUFFIXES = ['', 'K', 'M', 'B', 'T', 'Qa', 'Qi'];
         function f(x) {
             const d = toDec(x);
+            if (game.notation === 'suffix' && d.gte(1000) && d.lt(1e21)) {
+                let i = Math.floor(Math.log10(d.toNumber()) / 3);
+                let v = d.toNumber() / Math.pow(1000, i);
+                if (Number(v.toFixed(2)) >= 1000) { i++; v /= 1000; } // 丸めで 1000.00K にならないように
+                if (i < SUFFIXES.length) return `${v.toFixed(2)}${SUFFIXES[i]}`;
+            }
             if (d.lt(1e5)) return Math.floor(d.toNumber()).toLocaleString();
             let m = d.mantissa, e = d.exponent;
             if (Number(m.toFixed(2)) >= 10) { m /= 10; e += 1; } // 丸めで 10.00e5 にならないように
@@ -957,7 +1208,7 @@
         // 小数を含む表示（倍率・速度用）
         function fx(x, digits = 1) {
             const d = toDec(x);
-            return d.lt(1e5) ? d.toNumber().toFixed(digits) : f(d);
+            return d.lt(game.notation === 'suffix' ? 1000 : 1e5) ? d.toNumber().toFixed(digits) : f(d);
         }
 
         const DEF = {
@@ -999,16 +1250,28 @@
             tra: { store: 'traUpgrades', curr: 'tp' }
         };
 
+        // auto・light・default は最初から選べる（明るさの切り替え）。ほかは昇華の「外装拡張」で解放
         const SKINS = {
-            default: { name: "Classic", class: "skin-default", unlocked: () => true },
+            auto: { name: "端末に合わせる", class: "skin-auto", unlocked: () => true },
+            light: { name: "Light", class: "skin-light", unlocked: () => true },
+            default: { name: "Dark", class: "skin-default", unlocked: () => true },
             blood: { name: "Blood", class: "skin-blood", unlocked: () => n(game.ascUpgrades.skin_unlock) >= 1 },
             neon: { name: "Neon", class: "skin-neon", unlocked: () => n(game.ascUpgrades.skin_unlock) >= 2 },
             void: { name: "Void", class: "skin-void", unlocked: () => n(game.ascUpgrades.skin_unlock) >= 3 },
-            cute: { name: "Kawaii🎀", class: "skin-cute", unlocked: () => n(game.ascUpgrades.skin_unlock) >= 4 },
+            cute: { name: "Kawaii", class: "skin-cute", unlocked: () => n(game.ascUpgrades.skin_unlock) >= 4 },
             midnight: { name: "Midnight", class: "skin-midnight", unlocked: () => n(game.ascUpgrades.skin_unlock) >= 5 },
             golden: { name: "Golden", class: "skin-golden", unlocked: () => n(game.ascUpgrades.skin_unlock) >= 6 },
             emerald: { name: "Emerald", class: "skin-emerald", unlocked: () => n(game.ascUpgrades.skin_unlock) >= 7 }
         };
+
+        // アイコンの形（SVG）。HTML の <span data-icon="名前"> に起動時に入れる
+        const ICON_PATHS = {
+            gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
+            close: '<path d="M6 6l12 12M18 6L6 18"/>'
+        };
+        function icon(name) {
+            return `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name]}</svg>`;
+        }
 
         function getMultiplier() {
             return D(DEF.is.mastery.effect(game.upgrades.mastery))
@@ -1053,11 +1316,18 @@
 
         function getTPGain() { return Decimal.pow(10, n(game.ascensionLevel) - 10).floor(); }
 
-        function init() {
-            loadGame();
-            applySkin(game.activeSkin || 'default', true);
+        async function init() {
+            document.querySelectorAll('[data-icon]').forEach(el => el.innerHTML = icon(el.dataset.icon));
+            await loadGame();
+            temp.loaded = true; // 読み込みが終わるまでは保存しない（初期状態で上書きしないように）
+            applySkin(game.activeSkin, true);
             renderUpgrades();
             updateUI();
+            SaveStore.requestPersist();
+            if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => { });
+            // 外側を押すと閉じる。開いた直後の押し続け・連打では閉じない
+            const dlg = document.getElementById('settings');
+            dlg.addEventListener('click', (e) => { if (e.target === dlg && performance.now() - settingsOpenedAt > 400) closeSettings(); });
             document.getElementById('app-version').textContent = `v${APP_VERSION}`;
             VersionHistory.attach(document.getElementById('app-version'), 'version.json');
             requestAnimationFrame(gameLoop);
@@ -1082,11 +1352,15 @@
             // Space はフォーカス中のボタン（LOAD・リセットなど）を押さないよう、押下・離上とも既定動作を止める
             window.addEventListener('keydown', (e) => {
                 if (e.code !== 'Space') return;
+                if (document.getElementById('settings').open || /^(TEXTAREA|INPUT)$/.test(e.target.tagName)) return; // 設定の画面では、ふつうに入力・ボタン操作させる
                 e.preventDefault();
                 if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
                 if (!e.repeat) startRepair();
             });
-            window.addEventListener('keyup', (e) => { if (e.code === 'Space') { e.preventDefault(); stopRepair(); } });
+            window.addEventListener('keyup', (e) => {
+                if (e.code !== 'Space' || document.getElementById('settings').open || /^(TEXTAREA|INPUT)$/.test(e.target.tagName)) return;
+                e.preventDefault(); stopRepair();
+            });
         }
 
         function startRepair() {
@@ -1258,16 +1532,11 @@
         function ascensionHeaderHTML() {
             const req = getAscReq();
             let html = `<div class="upgrade-card ${game.genFinished.gte(req) ? '' : 'disabled'}" data-req-gen="${req}" style="border: 1px solid var(--accent-asc); background: rgba(128,0,128,0.05);">
-                <h3 style="color: var(--accent-asc); margin-bottom: 3px; font-size:0.9rem;">昇華 (Ascension)</h3>
+                <h3 style="color: var(--accent-asc); margin-bottom: 3px; font-size:0.9rem;">昇華</h3>
                 <p style="font-size: 0.7rem; margin-bottom: 4px;">獲得可能: <strong style="color:var(--accent-asc)" id="asc-gain-val">+${f(getAPGain())} AP</strong></p>
-                <p style="font-size: 0.6rem; color: var(--text-dim); margin-bottom: 8px;" id="asc-next-ap-val">(あと ${f(gensToNextAP())} 修理完了で AP増加)</p>
+                <p style="font-size: 0.6rem; color: var(--text-dim); margin-bottom: 8px;" id="asc-next-ap-val">あと ${f(gensToNextAP())} 回の修理で AP 増加</p>
                 <button class="save-btn action-btn" style="background: var(--accent-asc);" onclick="doAscension()">昇華を実行</button></div>`;
 
-            if (n(game.ascUpgrades.skin_unlock) > 0) {
-                html += `<div style="font-size:0.6rem; color:var(--text-dim); margin-top:10px; font-weight:bold;">外装カスタマイズ</div><div class="skin-selector">`;
-                Object.keys(SKINS).forEach(id => html += `<div class="skin-opt ${SKINS[id].unlocked() ? '' : 'locked'} ${game.activeSkin === id ? 'active' : ''}" onclick="applySkin('${id}')">${SKINS[id].name}</div>`);
-                html += `</div>`;
-            }
 
             html += `<div style="margin-top:12px; border-top: 1px solid rgba(128,128,128,0.2); padding-top:8px; font-size:0.7rem; color:var(--accent-asc); font-weight:bold; margin-bottom:5px;">AP永続アップグレード</div>`;
             return html;
@@ -1275,12 +1544,12 @@
 
         function transcendenceHeaderHTML() {
             const canTra = n(game.ascensionLevel) >= 10;
-            return `<div style="margin-top:5px; border-bottom: 1px solid var(--accent-tra); padding-bottom:8px; font-size:0.8rem; color:var(--accent-tra); font-weight:bold; margin-bottom:10px;">超越 (Transcendence)</div>
+            return `<div style="margin-top:5px; border-bottom: 1px solid var(--accent-tra); padding-bottom:8px; font-size:0.8rem; color:var(--accent-tra); font-weight:bold; margin-bottom:10px;">超越</div>
                 <div class="upgrade-card ${canTra ? '' : 'disabled'}" data-req-asc="10" style="border: 2px solid var(--accent-tra); background: rgba(255,255,0,0.05); margin-bottom:15px;">
                 <h3 style="color: var(--accent-tra); margin-bottom: 5px; font-size:0.9rem;">世界の超越</h3>
                 <p style="font-size: 0.7rem; line-height: 1.4; margin-bottom: 8px;">APアップグレードを含む全てを捧げ、TPを獲得します。<br>
                 獲得可能: <strong style="color:var(--accent-tra)">+${f(getTPGain())} TP</strong></p>
-                <p style="font-size: 0.6rem; color: var(--text-dim); margin-bottom: 8px;">初期条件: 昇華Lv.10 到達 (現在: Lv.${game.ascensionLevel})</p>
+                <p style="font-size: 0.6rem; color: var(--text-dim); margin-bottom: 8px;">条件: 昇華Lv.10 到達。いまは Lv.${game.ascensionLevel}</p>
                 <button class="save-btn action-btn" style="background: var(--accent-tra); padding: 10px;" onclick="doTranscendence()">超越を実行</button>
             </div>
             <div style="font-size:0.7rem; color:var(--accent-tra); font-weight:bold; margin-bottom:8px;">TP永続アップグレード</div>`;
@@ -1289,8 +1558,81 @@
         function applySkin(id, silent = false) {
             if (!SKINS[id] || !SKINS[id].unlocked()) id = 'default';
             game.activeSkin = id; document.body.className = SKINS[id].class;
-            if (temp.activeTab === 'asc') renderUpgrades();
+            const bg = getComputedStyle(document.body).getPropertyValue('--bg-color').trim();
+            if (bg) document.querySelector('meta[name="theme-color"]').setAttribute('content', bg);
+            renderSettings();
             if (!silent) saveGame();
+        }
+
+        // ===== 設定の画面 =====
+        let settingsOpenedAt = 0;
+        function openSettings() {
+            stopRepair();
+            renderSettings();
+            settingsOpenedAt = performance.now();
+            document.getElementById('settings').showModal();
+        }
+        function closeSettings() { document.getElementById('settings').close(); }
+
+        function renderSettings() {
+            const box = document.getElementById('skin-selector');
+            if (!box) return;
+            box.innerHTML = Object.keys(SKINS).filter(id => SKINS[id].unlocked())
+                .map(id => `<button type="button" class="skin-opt ${game.activeSkin === id ? 'active' : ''}" onclick="applySkin('${id}')">${SKINS[id].name}</button>`).join('');
+            document.querySelectorAll('[data-notation]').forEach(b => b.classList.toggle('active', b.dataset.notation === game.notation));
+        }
+
+        function setNotation(v) {
+            game.notation = v === 'suffix' ? 'suffix' : 'sci';
+            renderSettings(); renderUpgrades(); updateUI(); saveGame();
+        }
+
+        function saveCode() { saveGame(); return SaveStore.toCode(JSON.stringify(game)); }
+
+        function exportSaveFile() {
+            const blob = new Blob([saveCode()], { type: 'text/plain' });
+            const a = document.createElement('a');
+            const d = new Date();
+            a.href = URL.createObjectURL(blob);
+            a.download = `dbd-evo-save-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}.txt`;
+            document.body.appendChild(a); a.click(); a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+            notify("書き出しました");
+        }
+
+        async function copySaveCode() {
+            const code = saveCode();
+            try { await navigator.clipboard.writeText(code); notify("コピーしました"); }
+            catch (e) {
+                const t = document.getElementById('import-text'); t.value = code; t.select();
+                notify("コピーできませんでした。欄の文字を選んでコピーしてください");
+            }
+        }
+
+        // セーブコードを確かめてから、今のデータと置き換える
+        async function importSave(text) {
+            const raw = SaveStore.fromCode(text);
+            if (!raw) { notify("読み込めないコードです"); return; }
+            if (!confirm("今のデータを、読み込んだデータに置き換えますか？")) return;
+            const before = JSON.stringify(game);
+            try {
+                stopRepair();
+                applyRaw(raw);
+                SaveStore.save(JSON.stringify(game));
+                applySkin(game.activeSkin, true); renderUpgrades(); updateUI();
+                document.getElementById('import-text').value = '';
+                notify("読み込みました");
+            } catch (e) {
+                console.error(e);
+                applyRaw(before); applySkin(game.activeSkin, true); renderUpgrades(); updateUI();
+                notify("読み込めませんでした");
+            }
+        }
+        function importFromText() { importSave(document.getElementById('import-text').value); }
+        async function importFromFile(input) {
+            const file = input.files && input.files[0];
+            input.value = '';
+            if (file) importSave(await file.text());
         }
 
         function doAscension() {
@@ -1311,7 +1653,7 @@
             game.ascensionLevel = 0; game.progress = 0;
             Object.keys(game.upgrades).forEach(k => game.upgrades[k] = 0);
             Object.keys(game.ascUpgrades).forEach(k => game.ascUpgrades[k] = 0);
-            applySkin(game.activeSkin, true); // 解放が外れたスキンは Classic に戻る
+            applySkin(game.activeSkin, true); // 解放が外れたスキンは Dark に戻る
             saveGame();
             updateUI();
             switchTab('bp');
@@ -1340,7 +1682,7 @@
                 const gainVal = document.getElementById('asc-gain-val');
                 if (gainVal) gainVal.textContent = `+${f(getAPGain())} AP`;
                 const nextApVal = document.getElementById('asc-next-ap-val');
-                if (nextApVal) nextApVal.textContent = `(あと ${f(gensToNextAP())} 修理完了で AP増加)`;
+                if (nextApVal) nextApVal.textContent = `あと ${f(gensToNextAP())} 回の修理で AP 増加`;
             }
 
             const traTab = document.getElementById('tab-tra-btn');
@@ -1376,38 +1718,25 @@
             game.ascensionLevel = n(game.ascensionLevel);
             game.transcendenceLevel = n(game.transcendenceLevel);
             ['upgrades', 'ascUpgrades', 'traUpgrades'].forEach(s => Object.keys(game[s]).forEach(k => game[s][k] = n(game[s][k])));
+            if (!SKINS[game.activeSkin]) game.activeSkin = 'default';
+            if (game.notation !== 'suffix') game.notation = 'sci';
             game.saveVersion = SAVE_VERSION;
         }
 
         // showNotify は SAVE ボタンを押したときだけ true（自動セーブや購入時は通知しない）
+        // 保存先は SaveStore（localStorage と IndexedDB の 2 か所、予備つき）
         function saveGame(showNotify = false) {
-            if (temp.resetting) return;
-            try {
-                localStorage.setItem(SAVE_FINAL_KEY, JSON.stringify(game)); // Decimal は文字列として保存される
-                if (showNotify) notify("SAVED");
-            } catch (err) {
-                console.error('セーブに失敗しました', err);
-                if (showNotify) notify("SAVE FAILED");
-            }
+            if (temp.resetting || !temp.loaded) return;
+            game.appVersion = APP_VERSION;
+            const ok = SaveStore.save(JSON.stringify(game)); // Decimal は文字列として保存される
+            if (showNotify) notify(ok ? "SAVED" : "SAVE FAILED");
         }
 
-        function loadGame() {
-            let d = null;
-            try { d = localStorage.getItem(SAVE_FINAL_KEY) || localStorage.getItem(LEGACY_SAVE_KEY); } catch (err) { console.error(err); }
+        // 保存した JSON を今のゲームに当てる（初期値とディープマージ）
+        function applyRaw(raw) {
+            const p = JSON.parse(raw);
+            if (!p || typeof p !== 'object') throw new Error('invalid save');
             game = makeDefaultGame();
-            if (!d) return;
-            let p;
-            try {
-                p = JSON.parse(d);
-                if (!p || typeof p !== 'object') throw new Error('invalid save');
-            } catch (err) {
-                // 壊れたデータは別キーに退避して、初期状態で起動する
-                console.error('セーブデータを読み込めませんでした', err);
-                try { localStorage.setItem(SAVE_FINAL_KEY + '_corrupted', d); } catch (e2) { }
-                setTimeout(() => notify("セーブデータ破損: 初期化しました"), 0);
-                return;
-            }
-            // ディープマージ
             Object.keys(DEFAULT_GAME).forEach(k => {
                 if (DEFAULT_GAME[k] !== null && typeof DEFAULT_GAME[k] === 'object') {
                     game[k] = { ...DEFAULT_GAME[k], ...(p[k] || {}) };
@@ -1415,31 +1744,61 @@
                     game[k] = p[k];
                 }
             });
+            // 前から遊んでいる人は、外観の既定（端末に合わせる）に変えずに今までの暗い見た目のままにする
+            if (p.activeSkin === undefined) game.activeSkin = 'default';
             sanitizeState();
+            return p;
+        }
+
+        async function loadGame() {
+            game = makeDefaultGame();
+            let res = { raw: null, source: 'none', corruptRaw: null };
+            try { res = await SaveStore.load(); } catch (err) { console.error(err); }
+            // 読めなかった主のセーブは消さずに残す
+            if (res.corruptRaw) SaveStore.keepCorrupt(res.corruptRaw);
+            if (!res.raw) {
+                if (res.corruptRaw) setTimeout(() => notify("セーブデータ破損: 初期化しました"), 0);
+                return;
+            }
+            let p;
+            try { p = applyRaw(res.raw); } catch (err) {
+                console.error('セーブデータを読み込めませんでした', err);
+                SaveStore.keepCorrupt(res.raw);
+                game = makeDefaultGame();
+                setTimeout(() => notify("セーブデータ破損: 初期化しました"), 0);
+                return;
+            }
+            // 版が上がって初めて開いたときは、上がる前のセーブを別に残す
+            if (p.appVersion !== APP_VERSION) SaveStore.keepPreUpdate(res.raw);
+            if (res.source !== 'main') {
+                SaveStore.save(JSON.stringify(game));
+                setTimeout(() => notify("予備から戻しました"), 0);
+            }
         }
 
         // LOAD ボタン: 最後のセーブに戻して画面を作り直す
-        function loadAndRefresh() {
+        async function loadAndRefresh() {
             stopRepair();
-            loadGame();
-            applySkin(game.activeSkin || 'default', true);
+            await loadGame();
+            applySkin(game.activeSkin, true);
             renderUpgrades();
             updateUI();
             notify("LOADED");
         }
 
-        function fullResetInternal() {
-            if (confirm("全てのデータを完全に削除し、初期状態に戻しますか？（元に戻せません）")) {
-                // このゲームのキーだけ消す（同じドメインの他サイトのデータは残す）
-                temp.resetting = true; // リロード時の自動セーブで書き戻さない
-                [SAVE_FINAL_KEY, LEGACY_SAVE_KEY, SAVE_FINAL_KEY + '_corrupted'].forEach(k => localStorage.removeItem(k));
-                location.reload();
-            }
+        async function fullResetInternal() {
+            if (!confirm("全てのデータを消去して、最初からやり直しますか？元に戻せません。")) return;
+            // このゲームの保存だけ消す（同じドメインのほかのアプリのデータは残す）
+            temp.resetting = true; // リロード時の自動セーブで書き戻さない
+            await SaveStore.clearAll();
+            location.reload();
         }
 
+        // 通知はポップオーバーにして、開いている設定の画面より手前に出す
         let notifyTimer = null;
         function notify(m) {
             const e = document.getElementById('notify'); e.textContent = m; e.style.opacity = 1;
+            if (e.showPopover) { try { e.hidePopover(); } catch (_) { } e.showPopover(); }
             clearTimeout(notifyTimer); notifyTimer = setTimeout(() => e.style.opacity = 0, 1500);
         }
 
