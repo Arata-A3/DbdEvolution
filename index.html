@@ -257,6 +257,10 @@
             letter-spacing: 2px;
         }
 
+        header h1 {
+            font-size: 1.1rem;
+        }
+
         .currency-group {
             display: flex;
             gap: 15px;
@@ -269,13 +273,13 @@
         }
 
         .currency .label {
-            font-size: 0.65rem;
+            font-size: 0.7rem;
             color: var(--text-dim);
             text-transform: uppercase;
         }
 
         .currency .value {
-            font-size: 1.1rem;
+            font-size: 1.45rem;
             font-weight: bold;
             white-space: nowrap;
             min-width: 4.7em;
@@ -346,6 +350,7 @@
 
         .progress-text {
             position: absolute;
+            top: 0;
             width: 100%;
             text-align: center;
             line-height: 20px;
@@ -506,7 +511,7 @@
         /* 買う数や値段で大きさが変わるとカードが伸び縮みするので、幅と高さを決めておく */
         .buy-btn {
             flex: none;
-            width: 7.5em;
+            width: 8.4em;
             height: 3.4em;
             display: flex;
             flex-direction: column;
@@ -524,15 +529,22 @@
             white-space: nowrap;
         }
 
-        .buy-btn.cur-bp { background: var(--accent-bp); }
-        .buy-btn.cur-is { background: var(--accent-is); }
-        .buy-btn.cur-ap { background: var(--accent-asc); }
-        .buy-btn.cur-tp { background: var(--accent-tra); }
+        .buy-btn.cur-bp { --c: var(--accent-bp); }
+        .buy-btn.cur-is { --c: var(--accent-is); }
+        .buy-btn.cur-ap { --c: var(--accent-asc); }
+        .buy-btn.cur-tp { --c: var(--accent-tra); }
+        .buy-btn { background: var(--c, var(--panel-item-bg)); }
 
+        /* 買えないときは、値段のうち持っている割合だけ色を付ける */
         .upgrade-card.disabled .buy-btn {
-            background: var(--panel-item-bg);
-            color: var(--text-dim);
+            background: linear-gradient(90deg, color-mix(in srgb, var(--c, transparent) 40%, transparent) var(--fill, 0%), var(--panel-item-bg) var(--fill, 0%));
+            box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--c, transparent) 45%, transparent);
+            color: var(--text-color);
             cursor: not-allowed;
+        }
+
+        .upgrade-card.disabled .buy-btn small {
+            color: var(--text-dim);
         }
 
         .buy-btn small,
@@ -1098,6 +1110,284 @@
             }
         }
 
+        /* 通貨の下の、1 秒あたりの稼ぎ・昇華でもらえる量 */
+        .currency .rate {
+            min-height: 1.4em;
+            font-size: 0.55rem;
+            line-height: 1.4em;
+            color: var(--text-dim);
+            white-space: nowrap;
+        }
+
+        /* 稼いだ量が浮かんで消える数字 */
+        .float-layer {
+            position: absolute;
+            inset: 0;
+            overflow: hidden;
+            border-radius: 12px;
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        .float-num {
+            position: absolute;
+            transform: translate(-50%, 0);
+            font-size: 0.85rem;
+            font-weight: bold;
+            white-space: nowrap;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+            animation: float-up 1s ease-out forwards;
+        }
+
+        .float-num.bp { color: var(--accent-bp); }
+        .float-num.is { color: var(--accent-is); }
+
+        @keyframes float-up {
+            from { opacity: 1; transform: translate(-50%, 0); }
+            to { opacity: 0; transform: translate(-50%, -42px); }
+        }
+
+        @keyframes fade-out {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+
+        /* スキルチェックの結果を円の中に大きく出す */
+        .sc-result {
+            position: absolute;
+            inset: 0;
+            display: grid;
+            place-items: center;
+            font-size: 1.7rem;
+            font-weight: 900;
+            letter-spacing: 1px;
+            pointer-events: none;
+            opacity: 0;
+            z-index: 12;
+            text-shadow: 0 0 12px currentColor, 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .sc-result.show { animation: sc-pop 0.8s ease-out forwards; }
+        .sc-result.great { color: var(--accent-tra); font-size: 2rem; }
+        .sc-result.good { color: var(--accent-is); }
+        .sc-result.miss { color: #e33; }
+        .sc-result.evaded { color: var(--accent-asc); }
+
+        @keyframes sc-pop {
+            0% { opacity: 0; transform: scale(0.6); }
+            15% { opacity: 1; transform: scale(1.15); }
+            30% { transform: scale(1); }
+            70% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        /* 次の昇華までの進み */
+        .asc-meter {
+            margin-top: 8px;
+            font-size: 0.6rem;
+            color: var(--text-dim);
+        }
+
+        .asc-meter-head {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 3px;
+        }
+
+        .asc-meter-track {
+            height: 6px;
+            border-radius: 3px;
+            background: var(--progress-bg);
+            overflow: hidden;
+        }
+
+        .asc-meter-fill {
+            height: 100%;
+            width: 0;
+            background: var(--accent-asc);
+            transition: width 0.2s;
+        }
+
+        .asc-meter.ready #asc-meter-text {
+            color: var(--accent-asc);
+            font-weight: bold;
+        }
+
+        /* タブの右上の、買える強化の数 */
+        .bp-tab { --tc: var(--accent-bp); }
+        .is-tab { --tc: var(--accent-is); }
+        .asc-tab { --tc: var(--accent-asc); }
+        .tra-tab { --tc: var(--accent-tra); }
+
+        .tab-badge {
+            position: absolute;
+            top: 2px;
+            right: 3px;
+            min-width: 1.6em;
+            padding: 0 4px;
+            border-radius: 99px;
+            background: var(--tc);
+            color: #000;
+            font-size: 0.5rem;
+            line-height: 1.6em;
+        }
+
+        .tab.active .tab-badge {
+            background: #000;
+            color: var(--tc);
+        }
+
+        .tab-badge:empty {
+            display: none;
+        }
+
+        .tab.locked {
+            opacity: 0.6;
+        }
+
+        .tab:not(.locked) .tab-lock {
+            display: none;
+        }
+
+        .tab-lock .icon {
+            width: 1em;
+            height: 1em;
+            margin-right: 2px;
+            vertical-align: -0.12em;
+        }
+
+        /* 買う数の色は、開いているタブの色に合わせる */
+        .sidebar[data-tab="is"] .buy-mode button.active { background: var(--accent-is); }
+        .sidebar[data-tab="asc"] .buy-mode button.active { background: var(--accent-asc); }
+        .sidebar[data-tab="tra"] .buy-mode button.active { background: var(--accent-tra); }
+
+        /* 上限まで上げた強化は、下に小さくまとめる */
+        .upgrade-card.maxed {
+            padding: 6px 10px;
+            opacity: 0.7;
+        }
+
+        .upgrade-card.maxed .upgrade-header {
+            margin-bottom: 3px;
+        }
+
+        /* 昇華・超越のカード */
+        .reset-card h3 {
+            margin-bottom: 4px;
+            font-size: 0.9rem;
+        }
+
+        .reset-card p {
+            margin-bottom: 6px;
+            font-size: 0.7rem;
+            line-height: 1.5;
+        }
+
+        .reset-card .dim {
+            font-size: 0.62rem;
+            color: var(--text-dim);
+        }
+
+        .reset-card.asc { border: 1px solid var(--accent-asc); background: color-mix(in srgb, var(--accent-asc) 5%, var(--card-bg)); }
+        .reset-card.tra { border: 2px solid var(--accent-tra); background: color-mix(in srgb, var(--accent-tra) 5%, var(--card-bg)); }
+        .reset-card.asc h3, .reset-card.asc strong { color: var(--accent-asc); }
+        .reset-card.tra h3, .reset-card.tra strong { color: var(--accent-tra); }
+        .reset-card.asc .action-btn { background: var(--accent-asc); padding: 8px; }
+        .reset-card.tra .action-btn { background: var(--accent-tra); padding: 8px; }
+
+        .locked-card h3 {
+            margin-bottom: 6px;
+            font-size: 0.9rem;
+            color: var(--accent-tra);
+        }
+
+        .locked-card p {
+            margin-bottom: 6px;
+            font-size: 0.7rem;
+            line-height: 1.6;
+        }
+
+        .locked-card .dim {
+            color: var(--text-dim);
+        }
+
+        .section-title {
+            margin: 6px 0 6px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(128, 128, 128, 0.2);
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        .section-title.asc { color: var(--accent-asc); }
+        .section-title.tra { color: var(--accent-tra); }
+
+        /* 昇華・超越の確認 */
+        .rc-gain {
+            margin: 10px 0 2px;
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        .rc-sub {
+            font-size: 0.7rem;
+            color: var(--text-dim);
+        }
+
+        .rc-list {
+            margin: 0 0 4px 1.2em;
+            font-size: 0.75rem;
+            line-height: 1.7;
+        }
+
+        .rc-actions {
+            margin-top: 14px;
+        }
+
+        .rc-actions .action-btn {
+            padding: 9px;
+        }
+
+        /* 下の欄（保存の状態・版・ボタン） */
+        .foot-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .foot-info {
+            flex: 1;
+            min-width: 0;
+            font-size: 0.6rem;
+            line-height: 1.5;
+            color: var(--text-dim);
+        }
+
+        #save-state.failed {
+            color: #e33;
+        }
+
+        /* 実績の進み */
+        .ach-bar {
+            height: 4px;
+            margin-top: 5px;
+            border-radius: 2px;
+            background: rgba(128, 128, 128, 0.25);
+            overflow: hidden;
+        }
+
+        .ach-bar i {
+            display: block;
+            height: 100%;
+            background: var(--accent-asc);
+        }
+
+        /* キーで操作するときは、どこにいるかを枠で見せる */
+        :focus-visible {
+            outline: 2px solid var(--text-color);
+            outline-offset: 2px;
+        }
+
         /* ===== スマホ・タブレット（縦長・狭い画面） ===== */
         @media (max-width: 768px) {
             #app {
@@ -1120,7 +1410,7 @@
             }
 
             .currency .value {
-                font-size: 0.9rem;
+                font-size: 0.95rem;
                 min-width: 3.4em;
             }
 
@@ -1131,8 +1421,8 @@
 
             .game-view {
                 flex: 0 0 auto;
-                height: 48dvh;
-                min-height: 290px;
+                height: 40dvh;
+                min-height: 250px;
                 justify-content: space-evenly;
                 padding: 8px 0;
             }
@@ -1143,8 +1433,20 @@
             }
 
             .skill-check-area {
-                transform: scale(0.75);
-                margin: -30px;
+                transform: scale(0.62);
+                margin: -46px;
+            }
+
+            .controls-info .control-hint {
+                display: none;
+            }
+
+            .currency .rate {
+                font-size: 0.48rem;
+            }
+
+            .asc-meter {
+                margin-top: 5px;
             }
 
             .controls-info {
@@ -1272,6 +1574,11 @@
             .ach-list li.new::after {
                 animation: none;
             }
+
+            .float-num,
+            .sc-result.show {
+                animation: fade-out 0.9s ease-out forwards;
+            }
         }
     </style>
 </head>
@@ -1288,13 +1595,13 @@
         <header>
             <h1>DbD Evolution</h1>
             <div class="currency-group">
-                <div class="currency" data-cur="bp"><span class="label">BP</span><span class="value bp-val" id="bp-display">0</span>
+                <div class="currency" data-cur="bp"><span class="label">BP</span><span class="value bp-val" id="bp-display">0</span><span class="rate" id="bp-rate"></span>
                 </div>
-                <div class="currency" data-cur="is"><span class="label">IS</span><span class="value is-val" id="is-display">0</span>
+                <div class="currency" data-cur="is"><span class="label">IS</span><span class="value is-val" id="is-display">0</span><span class="rate" id="is-rate"></span>
                 </div>
-                <div class="currency" data-cur="ap"><span class="label">AP</span><span class="value ap-val" id="ap-display">0</span>
+                <div class="currency" data-cur="ap"><span class="label">AP</span><span class="value ap-val" id="ap-display">0</span><span class="rate" id="ap-rate"></span>
                 </div>
-                <div class="currency" data-cur="tp"><span class="label">TP</span><span class="value tp-val" id="tp-display">0</span>
+                <div class="currency" data-cur="tp"><span class="label">TP</span><span class="value tp-val" id="tp-display">0</span><span class="rate" id="tp-rate"></span>
                 </div>
             </div>
             <div id="cur-help" class="cur-help" hidden></div>
@@ -1305,7 +1612,11 @@
                 <div class="generator-box">
                     <div class="progress-container">
                         <div class="progress-bar" id="progress-bar"></div>
-                        <div class="progress-text" id="progress-text">0.00%</div>
+                        <div class="progress-text" id="progress-text">発電機 0.0%</div>
+                    </div>
+                    <div class="asc-meter" id="asc-meter">
+                        <div class="asc-meter-head"><span>次の昇華</span><span id="asc-meter-text"></span></div>
+                        <div class="asc-meter-track"><div class="asc-meter-fill" id="asc-meter-fill"></div></div>
                     </div>
                 </div>
                 <div class="skill-check-area">
@@ -1315,6 +1626,7 @@
                         <div id="great-zone" class="great-zone"></div>
                         <div id="needle" class="needle"></div>
                     </div>
+                    <div id="sc-result" class="sc-result"></div>
                 </div>
                 <div class="controls-info">
                     <div class="control-item"><span class="key">長押し</span> <span>修理</span></div>
@@ -1324,18 +1636,19 @@
                 <div class="stats-box">
                     <div>修理の速さ <span id="stat-repair-speed">0.00</span>%/秒</div>
                     <div>直した数 <span id="stat-gen-count">0</span></div>
+                    <div>昇華Lv <span id="stat-asc-lv">0</span></div>
                     <div>倍率 <span id="stat-multiplier" style="color:var(--accent-tra)">x1.0</span></div>
                 </div>
+                <div class="float-layer" id="float-layer"></div>
             </div>
 
-            <div class="sidebar">
+            <div class="sidebar" data-tab="bp">
                 <div class="sidebar-head">
                 <div class="tab-container">
-                    <button class="tab bp-tab active" onclick="switchTab('bp')">BP</button>
-                    <button class="tab is-tab" onclick="switchTab('is')">IS</button>
-                    <button class="tab asc-tab" onclick="switchTab('asc')">昇華</button>
-                    <button class="tab tra-tab" onclick="switchTab('tra')" id="tab-tra-btn"
-                        style="display:none;">超越</button>
+                    <button class="tab bp-tab active" onclick="switchTab('bp')">BP<span class="tab-badge"></span></button>
+                    <button class="tab is-tab" onclick="switchTab('is')">IS<span class="tab-badge"></span></button>
+                    <button class="tab asc-tab" onclick="switchTab('asc')">昇華<span class="tab-badge"></span></button>
+                    <button class="tab tra-tab locked" onclick="switchTab('tra')" id="tab-tra-btn"><span class="tab-lock" data-icon="lock"></span>超越<span class="tab-badge"></span></button>
                 </div>
                 <div class="buy-mode" role="group" aria-label="まとめ買い">
                     <span>買う数</span>
@@ -1346,20 +1659,14 @@
                 </div>
                 <div id="upgrade-container"></div>
                 <div class="sidebar-foot">
-                    <div class="save-group">
-                        <button class="save-btn" onclick="saveGame(true)">SAVE</button>
-                        <button class="save-btn" onclick="loadAndRefresh()">LOAD</button>
+                    <div class="foot-row">
+                        <div class="foot-info">
+                            <div id="save-state">自動で保存します</div>
+                            <div><span id="app-version"></span></div>
+                        </div>
                         <button class="save-btn settings-btn" id="ach-btn" onclick="openAchievements()" aria-label="実績" title="実績"><span data-icon="trophy"></span></button>
                         <button class="save-btn settings-btn" onclick="openGuide()" aria-label="遊び方" title="遊び方"><span data-icon="help"></span></button>
                         <button class="save-btn settings-btn" onclick="openSettings()" aria-label="設定" title="設定"><span data-icon="gear"></span></button>
-                    </div>
-                    <div id="app-version" style="font-size: 0.6rem; color: var(--text-dim); text-align: center; margin-top: 3px;"></div>
-                </div>
-                <div class="system-panel">
-                    <div id="status-info"
-                        style="font-size: 0.65rem; color: var(--text-dim); text-align: center; margin: 5px 0;">
-                        <span id="next-asc-info"></span><br>
-                        <span id="total-asc-info"></span>
                     </div>
                 </div>
             </div>
@@ -1382,7 +1689,11 @@
                 <button type="button" class="choice-btn" data-notation="suffix" onclick="setNotation('suffix')">単位<small>1.23Qa</small></button>
             </div>
             <h3>セーブ</h3>
-            <p>自動で保存し、予備も残しています。ブラウザのデータを消すときや、別の端末で続けるときは書き出してください。</p>
+            <p>10 秒ごとに自動で保存し、予備も残しています。ブラウザのデータを消すときや、別の端末で続けるときは書き出してください。</p>
+            <div class="save-group" style="margin-bottom:6px">
+                <button type="button" class="save-btn" onclick="saveGame(true)">今すぐ保存</button>
+                <button type="button" class="save-btn" onclick="loadAndRefresh()">最後の保存に戻す</button>
+            </div>
             <div class="save-group">
                 <button type="button" class="save-btn" onclick="exportSaveFile()">ファイルに書き出す</button>
                 <button type="button" class="save-btn" onclick="copySaveCode()">セーブコードをコピー</button>
@@ -1430,18 +1741,38 @@
                 <dt class="cost-tp" data-cur="tp">TP</dt><dd data-cur="tp">超越で手に入ります。昇華Lv.10 からできます。AP の強化も手放す代わりに、大きな倍率が付きます。</dd>
             </dl>
             <p id="guide-more">ほかの通貨は、手に入れたときに分かります。上の通貨を押しても説明が出ます。</p>
-            <p>強化の上の「×1・×10・最大」で、まとめて買えます。実績を取るとスキンがもらえ、取った数だけ稼ぎも少し増えます。実績はトロフィーのボタンから見られます。スキンは設定の「外観」で選べます。この案内は SAVE・LOAD の横の ? のボタンでいつでも開けます。</p>
+            <p>強化の上の「×1・×10・最大」で、まとめて買えます。実績を取るとスキンがもらえ、取った数だけ稼ぎも少し増えます。実績はトロフィーのボタンから見られます。スキンは設定の「外観」で選べます。この案内は右下の ? のボタンでいつでも開けます。</p>
+            <p>キーボードでは、1〜4 でタブ、Q で買う数を切り替えられます。セーブは自動です。書き出しと読み込みは設定にあります。</p>
             <button type="button" class="save-btn" style="width:100%" onclick="closeGuide()">はじめる</button>
+        </div>
+    </dialog>
+
+    <dialog id="reset-confirm" class="settings-dialog">
+        <div class="settings-head">
+            <h2 id="rc-title">昇華しますか？</h2>
+            <button type="button" class="icon-btn" onclick="closeResetConfirm()" aria-label="閉じる"><span data-icon="close"></span></button>
+        </div>
+        <div class="settings-body">
+            <p class="rc-gain" id="rc-gain"></p>
+            <p class="rc-sub" id="rc-sub"></p>
+            <h3>なくなるもの</h3>
+            <ul class="rc-list" id="rc-lose"></ul>
+            <h3>残るもの</h3>
+            <ul class="rc-list" id="rc-keep"></ul>
+            <div class="save-group rc-actions">
+                <button type="button" class="save-btn" onclick="closeResetConfirm()">やめる</button>
+                <button type="button" class="save-btn action-btn" id="rc-ok" onclick="confirmReset()">昇華する</button>
+            </div>
         </div>
     </dialog>
 
     <div id="notify" popover="manual">SAVED</div>
 
     <script src="lib/break_infinity.min.js"></script>
-    <script src="save-store.js?v=1.18"></script>
-    <script src="version-history.js?v=1.18"></script>
+    <script src="save-store.js?v=1.19"></script>
+    <script src="version-history.js?v=1.19"></script>
     <script>
-        const APP_VERSION = '1.18'; // version.json と同じ値にする
+        const APP_VERSION = '1.19'; // version.json と同じ値にする
         const SAVE_VERSION = 2; // 2: 資源を Decimal（文字列）で保存
         const AUTO_SAVE_INTERVAL = 10000; // ms
         // Great 判定の幅（度）。5°だと 340°/s で約15ms しかなく、ほぼ狙えなかったため広げた
@@ -1496,7 +1827,8 @@
         }
 
         let game = makeDefaultGame();
-        let temp = { isRepairing: false, skillCheckActive: false, needleAngle: 0, needleStartAngle: 0, needleStartTime: 0, targetRange: [0, 0], greatRange: [0, 0], activeTab: 'bp', scTimer: null, resetting: false, loaded: false };
+        let temp = { isRepairing: false, skillCheckActive: false, needleAngle: 0, needleStartAngle: 0, needleStartTime: 0, targetRange: [0, 0], greatRange: [0, 0], activeTab: 'bp', scTimer: null, resetting: false, loaded: false,
+            earned: { bp: D(0), is: D(0) }, rateLog: [], away: false, floatIS: D(0), floatTimer: null, lastSave: 0, saveFailed: false, traLocked: null };
         let lastTime = 0;
 
         // 安全に数値を取得（NaN対策）。レベルなど普通の数値用
@@ -1676,10 +2008,11 @@
                 const done = game.achievements.includes(a.id);
                 const [c, g] = a.prog();
                 const reward = a.skin ? `報酬: スキン「${SKINS[a.skin].name}」` : '';
-                const state = done ? '達成' : `いまは ${Math.min(c, g).toLocaleString()} / ${g.toLocaleString()}`;
+                const state = done ? '達成' : `${Math.min(c, g).toLocaleString()} / ${g.toLocaleString()}`;
+                const bar = done ? '' : `<div class="ach-bar"><i style="width:${Math.min(100, c / g * 100).toFixed(1)}%"></i></div>`;
                 return `<li class="${done ? 'done' : ''} ${game.achNew.includes(a.id) ? 'new' : ''}">
                     <div class="ach-top"><b>${a.name}</b><span class="ach-state">${state}</span></div>
-                    <div class="ach-desc">${a.desc}${reward ? `<span class="ach-reward">${reward}</span>` : ''}</div></li>`;
+                    <div class="ach-desc">${a.desc}${reward ? `<span class="ach-reward">${reward}</span>` : ''}</div>${bar}</li>`;
             }).join('');
         }
         function openAchievements() {
@@ -1695,7 +2028,8 @@
             gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',
             close: '<path d="M6 6l12 12M18 6L6 18"/>',
             trophy: '<path d="M8 21h8M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v1.5a3.5 3.5 0 0 1-3.5 3.5M7 5H4v1.5A3.5 3.5 0 0 0 7.5 10"/>',
-            help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.3-2.5 3.9"/><path d="M12 17h.01"/>'
+            help: '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.2a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.3-2.5 3.9"/><path d="M12 17h.01"/>',
+            lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'
         };
         function icon(name) {
             return `<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name]}</svg>`;
@@ -1763,6 +2097,8 @@
             document.getElementById('app-version').textContent = `v${APP_VERSION}`;
             VersionHistory.attach(document.getElementById('app-version'), 'version.json');
             requestAnimationFrame(gameLoop);
+            // 1 秒ごとに、稼ぎの速さと保存の状態を書き直す
+            setInterval(() => { updateRates(); renderSaveState(); }, 1000);
 
             // 自動セーブ（定期 + 閉じる/裏に回るとき）
             setInterval(() => saveGame(), AUTO_SAVE_INTERVAL);
@@ -1792,6 +2128,18 @@
             window.addEventListener('keyup', (e) => {
                 if (e.code !== 'Space' || document.querySelector('dialog[open]') || /^(TEXTAREA|INPUT)$/.test(e.target.tagName)) return;
                 e.preventDefault(); stopRepair();
+            });
+            // 1〜4 でタブ、Q で買う数を切り替える
+            window.addEventListener('keydown', (e) => {
+                if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+                if (document.querySelector('dialog[open]') || /^(TEXTAREA|INPUT)$/.test(e.target.tagName)) return;
+                const tab = { '1': 'bp', '2': 'is', '3': 'asc', '4': 'tra' }[e.key];
+                if (tab) { e.preventDefault(); switchTab(tab); }
+                else if (e.key === 'q' || e.key === 'Q') {
+                    e.preventDefault();
+                    const modes = ['1', '10', 'max'];
+                    setBuyMode(modes[(modes.indexOf(game.buyMode) + 1) % modes.length]);
+                }
             });
         }
 
@@ -1852,16 +2200,16 @@
 
             if (angle >= temp.greatRange[0] && angle <= temp.greatRange[1]) {
                 game.stats.greatCount = n(game.stats.greatCount) + 1;
-                game.bp = game.bp.add(D(1000).mul(mult).mul(bpBonus * gMult).mul(getBPMultiplier()));
+                const got = earn('bp', D(1000).mul(mult).mul(bpBonus * gMult).mul(getBPMultiplier()));
+                showResult('GREAT', 'great'); floatBP(got);
                 addProgress(D(25).mul(mult).mul(gMult).mul(getRepairSpeedMultiplier()));
-                notify("GREAT!");
             } else if (angle >= temp.targetRange[0] && angle <= temp.targetRange[1]) {
-                game.bp = game.bp.add(D(60).mul(mult).mul(bpBonus).mul(getBPMultiplier()));
+                const got = earn('bp', D(60).mul(mult).mul(bpBonus).mul(getBPMultiplier()));
+                showResult('GOOD', 'good'); floatBP(got);
                 addProgress(D(4).mul(mult).mul(getRepairSpeedMultiplier()));
-                notify("GOOD");
             } else {
-                if (Math.random() < DEF.asc.auto_check.effect(game.ascUpgrades.auto_check)) notify("EVADED!");
-                else game.progress = Math.max(0, game.progress - 15);
+                if (Math.random() < DEF.asc.auto_check.effect(game.ascUpgrades.auto_check)) showResult('EVADED', 'evaded');
+                else { game.progress = Math.max(0, game.progress - 15); showResult('MISS', 'miss'); }
             }
             document.getElementById('needle').style.display = 'none';
             document.getElementById('target-zone').style.background = document.getElementById('great-zone').style.background = 'none';
@@ -1881,11 +2229,71 @@
         function completeGenerators(c) {
             game.genFinished = game.genFinished.add(c);
             game.totalGenFinished = game.totalGenFinished.add(c);
-            game.is = game.is.add(D(c).mul(getMultiplier()).mul(getISMultiplier()));
+            const got = earn('is', D(c).mul(getMultiplier()).mul(getISMultiplier()));
+            if (!temp.away) floatIS(got);
             updateUI();
 
             // 自動昇華チェック
-            if (DEF.tra.tra_auto_asc.effect(game.traUpgrades.tra_auto_asc) && game.genFinished.gte(getAscReq())) doAscension();
+            if (DEF.tra.tra_auto_asc.effect(game.traUpgrades.tra_auto_asc) && game.genFinished.gte(getAscReq())) doAscension(true);
+        }
+
+        // 通貨を増やし、稼ぎの速さの計算のために合計も数える
+        function earn(c, amount) {
+            const a = D(amount);
+            game[c] = game[c].add(a);
+            temp.earned[c] = temp.earned[c].add(a);
+            return a;
+        }
+
+        // 直近 10 秒の稼ぎから 1 秒あたりを求めて、通貨の下に出す
+        function updateRates() {
+            const now = performance.now();
+            temp.rateLog.push({ t: now, bp: temp.earned.bp, is: temp.earned.is });
+            while (temp.rateLog.length > 1 && now - temp.rateLog[0].t > 10000) temp.rateLog.shift();
+            const first = temp.rateLog[0], sec = (now - first.t) / 1000;
+            ['bp', 'is'].forEach(c => {
+                const r = sec >= 2 ? temp.earned[c].sub(first[c]).div(sec) : D(0);
+                document.getElementById(c + '-rate').textContent = r.gt(0) ? `+${r.lt(10) ? fx(r, 1) : f(r)}/秒` : '';
+            });
+        }
+
+        // AP・TP は、昇華・超越したときにもらえる量を出す
+        function renderResetGains() {
+            document.getElementById('ap-rate').textContent = game.genFinished.gte(getAscReq()) && getAPGain().gt(0) ? `昇華で +${f(getAPGain())}` : '';
+            document.getElementById('tp-rate').textContent = n(game.ascensionLevel) >= 10 ? `超越で +${f(getTPGain())}` : '';
+        }
+
+        function showResult(text, cls) {
+            const el = document.getElementById('sc-result');
+            el.textContent = text;
+            el.className = 'sc-result ' + cls;
+            void el.offsetWidth; // 続けて出たときも、初めから動かし直す
+            el.classList.add('show');
+        }
+
+        // 稼いだ量を、その場所から浮かべて消す
+        function floatText(text, cls, anchor, below) {
+            if (document.hidden) return;
+            const layer = document.getElementById('float-layer');
+            const lr = layer.getBoundingClientRect(), r = anchor.getBoundingClientRect();
+            const el = document.createElement('div');
+            el.className = 'float-num ' + cls;
+            el.textContent = text;
+            el.style.left = (r.left + r.width * (below ? 0.85 : 0.5) - lr.left + (Math.random() * 24 - 12)) + 'px'; // IS はバーの文字に重ならないよう右寄りに出す
+            el.style.top = (below ? r.bottom - lr.top + 4 : r.top + r.height * 0.74 - lr.top) + 'px';
+            el.addEventListener('animationend', () => el.remove());
+            layer.appendChild(el);
+            while (layer.childElementCount > 10) layer.firstChild.remove();
+        }
+        function floatBP(amount) { floatText(`+${f(amount)} BP`, 'bp', document.querySelector('.skill-check-area')); }
+        // 発電機が続けて直るときは、少しためてからまとめて出す
+        function floatIS(amount) {
+            temp.floatIS = temp.floatIS.add(amount);
+            if (temp.floatTimer) return;
+            temp.floatTimer = setTimeout(() => {
+                if (temp.floatIS.gt(0)) floatText(`+${f(temp.floatIS)} IS`, 'is', document.querySelector('.progress-container'), true);
+                temp.floatIS = D(0); temp.floatTimer = null;
+            }, 300);
         }
 
         function gameLoop(timestamp) {
@@ -1895,7 +2303,15 @@
             if (dt > 0.5) {
                 // 別のタブや最小化で止まっていた間は、自動修理の分だけをまとめて進める（手での修理は止まっている）
                 const autoSpeed = n(DEF.is.auto_repair.effect(game.upgrades.auto_repair));
-                if (autoSpeed > 0) addProgress(D(autoSpeed).mul(getRepairSpeedMultiplier()).mul(getMultiplier()).mul(dt));
+                if (autoSpeed > 0) {
+                    const gen0 = game.totalGenFinished, is0 = temp.earned.is;
+                    temp.away = true;
+                    addProgress(D(autoSpeed).mul(getRepairSpeedMultiplier()).mul(getMultiplier()).mul(dt));
+                    temp.away = false;
+                    const gens = game.totalGenFinished.sub(gen0);
+                    if (dt >= 3 && gens.gt(0)) notify(`留守の間に 発電機 ${f(gens)} 台・+${f(temp.earned.is.sub(is0))} IS`, 4000);
+                    temp.rateLog = []; // 留守の間の分は稼ぎの速さに入れない
+                }
                 dt = 0;
             }
 
@@ -1920,30 +2336,46 @@
             }
 
             document.getElementById('progress-bar').style.width = `${game.progress.toFixed(2)}%`;
-            document.getElementById('progress-text').textContent = `${game.progress.toFixed(2)}%`;
+            document.getElementById('progress-text').textContent = `発電機 ${game.progress.toFixed(1)}%`;
 
             requestAnimationFrame(gameLoop);
         }
 
-        function switchTab(t) { temp.activeTab = t; document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.classList.contains(t + '-tab'))); renderUpgrades(); }
+        function switchTab(t) {
+            temp.activeTab = t;
+            document.querySelectorAll('.tab').forEach(x => x.classList.toggle('active', x.classList.contains(t + '-tab')));
+            document.querySelector('.sidebar').dataset.tab = t;
+            renderUpgrades();
+        }
 
         // アップグレードカード 1 枚分の HTML
         function upgradeCardInner(cat, id, p) {
             const def = DEF[cat][id]; const { curr } = CAT[cat];
             const lvText = p.lv >= 1e6 ? f(p.lv) : p.lv;
-            const next = p.isMax ? '' : ' <span style="opacity:0.5">→</span> ' + (p.k > 1 ? `Lv.${p.lv + p.k >= 1e6 ? f(p.lv + p.k) : p.lv + p.k} で ` : '次 ') + def.format(def.effect(p.lv + p.k));
-            const btn = p.isMax ? '<button type="button" class="buy-btn" disabled>MAX</button>'
-                : `<button type="button" class="buy-btn cur-${curr}" onclick="buyUpgrade('${cat}','${id}')"><small>×${f(p.k)}</small><span class="cost-label">${f(p.cost)} ${curr.toUpperCase()}</span></button>`;
-            return `<div class="upgrade-header"><span class="upgrade-name">${def.name}</span><span class="upgrade-level">${p.isMax ? 'MAX' : 'Lv.' + lvText}</span></div>
+            if (p.isMax) return `<div class="upgrade-header"><span class="upgrade-name">${def.name}</span><span class="upgrade-level">MAX</span></div>
+                <div class="upgrade-effect">${def.format(def.effect(p.lv))}</div>`;
+            const next = ' <span style="opacity:0.5">→</span> ' + (p.k > 1 ? `Lv.${p.lv + p.k >= 1e6 ? f(p.lv + p.k) : p.lv + p.k} で ` : '次 ') + def.format(def.effect(p.lv + p.k));
+            const s = shortfall(cat, p);
+            const btn = p.canBuy
+                ? `<button type="button" class="buy-btn cur-${curr}" onclick="buyUpgrade('${cat}','${id}')"><small>×${f(p.k)}</small><span class="cost-label">${f(p.cost)} ${curr.toUpperCase()}</span></button>`
+                : `<button type="button" class="buy-btn cur-${curr}" style="--fill:${s.pct}%" onclick="buyUpgrade('${cat}','${id}')"><small>×${f(p.k)}・${f(p.cost)}</small><span class="cost-label">${s.text}</span></button>`;
+            return `<div class="upgrade-header"><span class="upgrade-name">${def.name}</span><span class="upgrade-level">Lv.${lvText}</span></div>
                 <div class="upgrade-desc">${def.desc}</div>
                 <div class="upgrade-buy-row"><div class="upgrade-effect">今 ${def.format(def.effect(p.lv))}${next}</div>${btn}</div>`;
         }
-        const planSig = (p) => `${p.lv}|${p.k}|${p.cost.toString()}|${p.isMax}|${game.notation}`;
+        // 買えないときに、あといくら要るかと、値段のうち持っている割合
+        function shortfall(cat, p) {
+            const { curr } = CAT[cat];
+            const have = game[curr];
+            const pct = p.cost.lte(0) ? 100 : Math.max(0, Math.min(100, have.div(p.cost).toNumber() * 100));
+            return { pct: pct.toFixed(1), text: `あと ${f(Decimal.max(0, p.cost.sub(have)))} ${curr.toUpperCase()}` };
+        }
+        const planSig = (p) => `${p.lv}|${p.k}|${p.cost.toString()}|${p.isMax}|${p.canBuy}|${game.notation}`;
 
         // アップグレードカード 1 枚分の HTML（値段と買う数は refreshUpgradeStates で持ち物に合わせて書き直す）
         function upgradeCardHTML(cat, id) {
             const p = buyPlan(cat, id);
-            return `<div class="upgrade-card ${p.canBuy ? '' : 'disabled'}" data-cat="${cat}" data-id="${id}" data-sig="${planSig(p)}">
+            return `<div class="upgrade-card ${p.canBuy ? '' : 'disabled'} ${p.isMax ? 'maxed' : ''}" data-cat="${cat}" data-id="${id}" data-sig="${planSig(p)}">
                 ${upgradeCardInner(cat, id, p)}</div>`;
         }
 
@@ -1966,37 +2398,88 @@
         function renderUpgrades() {
             const container = document.getElementById('upgrade-container');
             const cat = temp.activeTab;
+            if (cat === 'tra' && traLocked()) { container.innerHTML = traLockedHTML(); return; }
             let html = '';
             if (cat === 'asc') html += ascensionHeaderHTML();
             if (cat === 'tra') html += transcendenceHeaderHTML();
-            html += Object.keys(DEF[cat]).map(id => upgradeCardHTML(cat, id)).join('');
+            // 上限まで上げたものは下にまとめる
+            const ids = Object.keys(DEF[cat]);
+            const maxed = id => buyPlan(cat, id).isMax;
+            html += [...ids.filter(id => !maxed(id)), ...ids.filter(maxed)].map(id => upgradeCardHTML(cat, id)).join('');
             container.innerHTML = html;
+        }
+
+        // 超越は、昇華Lv.10 に届くまで（一度も超越していなければ）鍵をかけておく
+        const traLocked = () => n(game.transcendenceLevel) < 1 && game.tp.lte(0) && n(game.ascensionLevel) < 10;
+        function traLockedHTML() {
+            return `<div class="upgrade-card locked-card"><h3>${icon('lock')} 超越</h3>
+                <p>昇華Lv.10 で開きます（今 Lv.${game.ascensionLevel}）</p>
+                <p class="dim">超越すると、AP とその強化、昇華Lv を手放す代わりに TP をもらえます。TP の強化は、ずっと残る大きな倍率です。</p></div>`;
+        }
+
+        function ascButtonText() {
+            const left = Decimal.max(0, D(getAscReq()).sub(game.genFinished));
+            return left.gt(0) ? `あと ${f(left)} 台で昇華できます` : '昇華する';
         }
 
         function ascensionHeaderHTML() {
             const req = getAscReq();
-            let html = `<div class="upgrade-card ${game.genFinished.gte(req) ? '' : 'disabled'}" data-req-gen="${req}" style="border: 1px solid var(--accent-asc); background: rgba(128,0,128,0.05);">
-                <h3 style="color: var(--accent-asc); margin-bottom: 3px; font-size:0.9rem;">昇華</h3>
-                <p style="font-size: 0.7rem; margin-bottom: 4px;">獲得可能: <strong style="color:var(--accent-asc)" id="asc-gain-val">+${f(getAPGain())} AP</strong></p>
-                <p style="font-size: 0.6rem; color: var(--text-dim); margin-bottom: 8px;" id="asc-next-ap-val">あと ${f(gensToNextAP())} 回の修理で AP 増加</p>
-                <button class="save-btn action-btn" style="background: var(--accent-asc);" onclick="doAscension()">昇華を実行</button></div>`;
-
-
-            html += `<div style="margin-top:12px; border-top: 1px solid rgba(128,128,128,0.2); padding-top:8px; font-size:0.7rem; color:var(--accent-asc); font-weight:bold; margin-bottom:5px;">AP永続アップグレード</div>`;
-            return html;
+            return `<div class="upgrade-card reset-card asc ${game.genFinished.gte(req) ? '' : 'disabled'}" data-req-gen="${req}">
+                <h3>昇華</h3>
+                <p>BP・IS と、その強化を手放して、AP をもらいます。</p>
+                <p>もらえる AP <strong id="asc-gain-val">+${f(getAPGain())}</strong></p>
+                <p class="dim" id="asc-next-ap-val">あと ${f(gensToNextAP())} 台直すと、もらえる AP が増えます</p>
+                <button class="save-btn action-btn" id="asc-do-btn" onclick="askReset('asc')">${ascButtonText()}</button></div>
+                <div class="section-title asc">AP の強化（昇華しても残る）</div>`;
         }
 
         function transcendenceHeaderHTML() {
             const canTra = n(game.ascensionLevel) >= 10;
-            return `<div style="margin-top:5px; border-bottom: 1px solid var(--accent-tra); padding-bottom:8px; font-size:0.8rem; color:var(--accent-tra); font-weight:bold; margin-bottom:10px;">超越</div>
-                <div class="upgrade-card ${canTra ? '' : 'disabled'}" data-req-asc="10" style="border: 2px solid var(--accent-tra); background: rgba(255,255,0,0.05); margin-bottom:15px;">
-                <h3 style="color: var(--accent-tra); margin-bottom: 5px; font-size:0.9rem;">世界の超越</h3>
-                <p style="font-size: 0.7rem; line-height: 1.4; margin-bottom: 8px;">APアップグレードを含む全てを捧げ、TPを獲得します。スキンは残ります。<br>
-                獲得可能: <strong style="color:var(--accent-tra)">+${f(getTPGain())} TP</strong></p>
-                <p style="font-size: 0.6rem; color: var(--text-dim); margin-bottom: 8px;">条件: 昇華Lv.10 到達。いまは Lv.${game.ascensionLevel}</p>
-                <button class="save-btn action-btn" style="background: var(--accent-tra); padding: 10px;" onclick="doTranscendence()">超越を実行</button>
+            return `<div class="upgrade-card reset-card tra ${canTra ? '' : 'disabled'}" data-req-asc="10">
+                <h3>超越</h3>
+                <p>AP とその強化、昇華Lv も手放して、TP をもらいます。スキンと実績は残ります。</p>
+                <p>もらえる TP <strong>+${f(getTPGain())}</strong></p>
+                ${canTra ? '' : `<p class="dim">昇華Lv.10 からできます（今 Lv.${game.ascensionLevel}）</p>`}
+                <button class="save-btn action-btn" onclick="askReset('tra')">${canTra ? '超越する' : `昇華Lv.10 で超越できます`}</button>
             </div>
-            <div style="font-size:0.7rem; color:var(--accent-tra); font-weight:bold; margin-bottom:8px;">TP永続アップグレード</div>`;
+            <div class="section-title tra">TP の強化（超越しても残る）</div>`;
+        }
+
+        // 7: 昇華・超越の前に、もらえるもの・なくなるもの・残るものを見せる
+        let pendingReset = null;
+        function askReset(kind) {
+            const asc = kind === 'asc';
+            if (asc ? !game.genFinished.gte(getAscReq()) : n(game.ascensionLevel) < 10) return;
+            stopRepair();
+            const lv = n(game.ascensionLevel), tl = n(game.transcendenceLevel);
+            const hasTP = tl > 0 || game.tp.gt(0);
+            const li = a => a.map(t => `<li>${t}</li>`).join('');
+            document.getElementById('rc-title').textContent = asc ? '昇華しますか？' : '超越しますか？';
+            document.getElementById('rc-gain').innerHTML = asc
+                ? `<span class="cost-ap">+${f(getAPGain())} AP</span>`
+                : `<span class="cost-tp">+${f(getTPGain())} TP</span>`;
+            document.getElementById('rc-sub').textContent = asc
+                ? `昇華Lv.${lv} → ${lv + 1}（すべての稼ぎ x${fx(1 + lv * 0.5)} → x${fx(1 + (lv + 1) * 0.5)}）`
+                : `超越Lv.${tl} → ${tl + 1}（すべての稼ぎ x1000）`;
+            document.getElementById('rc-lose').innerHTML = li(asc
+                ? ['BP と IS', 'BP・IS の強化', `直した発電機の数（今 ${f(game.genFinished)} 台）`]
+                : ['BP・IS・AP と、その強化', `昇華Lv（今 Lv.${lv}）`, '直した発電機の数']);
+            document.getElementById('rc-keep').innerHTML = li(asc
+                ? ['AP と AP の強化', ...(hasTP ? ['TP と TP の強化'] : []), '実績とスキン']
+                : ['TP と TP の強化', '実績とスキン']);
+            const ok = document.getElementById('rc-ok');
+            ok.textContent = asc ? '昇華する' : '超越する';
+            ok.style.background = asc ? 'var(--accent-asc)' : 'var(--accent-tra)';
+            pendingReset = kind;
+            settingsOpenedAt = performance.now();
+            document.getElementById('reset-confirm').showModal();
+        }
+        function closeResetConfirm() { pendingReset = null; document.getElementById('reset-confirm').close(); }
+        function confirmReset() {
+            const k = pendingReset;
+            closeResetConfirm();
+            if (k === 'asc') doAscension();
+            else if (k === 'tra') doTranscendence();
         }
 
         function applySkin(id, silent = false) {
@@ -2098,14 +2581,16 @@
             if (file) importSave(await file.text());
         }
 
-        function doAscension() {
+        function doAscension(auto = false) {
             if (!game.genFinished.gte(getAscReq())) return;
-            game.ap = game.ap.add(getAPGain());
+            const gain = getAPGain();
+            game.ap = game.ap.add(gain);
             game.ascensionLevel++;
             game.stats.maxAscLevel = Math.max(n(game.stats.maxAscLevel), game.ascensionLevel);
             game.bp = D(0); game.is = D(0); game.genFinished = D(0); game.progress = 0;
             Object.keys(game.upgrades).forEach(k => game.upgrades[k] = 0);
             saveGame(); updateUI(); switchTab('bp');
+            if (!auto) notify(`昇華しました（+${f(gain)} AP）`);
         }
 
         function doTranscendence() {
@@ -2120,7 +2605,7 @@
             saveGame();
             updateUI();
             switchTab('bp');
-            notify(`+${f(gainTP)} TP獲得！`);
+            notify(`超越しました（+${f(gainTP)} TP）`);
         }
 
         function updateUI() {
@@ -2136,28 +2621,50 @@
             document.querySelector('.asc-tab').classList.toggle('ready', game.genFinished.gte(req));
             document.querySelector('.tra-tab').classList.toggle('ready', n(game.ascensionLevel) >= 10);
 
-            const nextInfo = document.getElementById('next-asc-info');
-            if (nextInfo) nextInfo.textContent = `次回の昇華まで: ${f(Decimal.max(0, D(req).sub(game.genFinished)))} 修理`;
-            const totalInfo = document.getElementById('total-asc-info');
-            if (totalInfo) totalInfo.textContent = `累計昇華Lv: ${game.ascensionLevel}`;
+            // 次の昇華までの進み
+            const ready = game.genFinished.gte(req);
+            document.getElementById('asc-meter').classList.toggle('ready', ready);
+            document.getElementById('asc-meter-text').textContent = ready ? '昇華できます' : `あと ${f(Decimal.max(0, D(req).sub(game.genFinished)))} 台`;
+            document.getElementById('asc-meter-fill').style.width = `${ready ? 100 : Math.min(100, game.genFinished.toNumber() / req * 100)}%`;
+            document.getElementById('stat-asc-lv').textContent = game.ascensionLevel;
+            renderResetGains();
 
             // 昇華タブ内の詳細表示を更新（タブが開いている場合のみ）
             if (temp.activeTab === 'asc') {
                 const gainVal = document.getElementById('asc-gain-val');
-                if (gainVal) gainVal.textContent = `+${f(getAPGain())} AP`;
+                if (gainVal) gainVal.textContent = `+${f(getAPGain())}`;
                 const nextApVal = document.getElementById('asc-next-ap-val');
-                if (nextApVal) nextApVal.textContent = `あと ${f(gensToNextAP())} 回の修理で AP 増加`;
+                if (nextApVal) nextApVal.textContent = `あと ${f(gensToNextAP())} 台直すと、もらえる AP が増えます`;
+                const doBtn = document.getElementById('asc-do-btn');
+                if (doBtn) doBtn.textContent = ascButtonText();
             }
 
+            // 超越のタブの鍵
+            const locked = traLocked();
             const traTab = document.getElementById('tab-tra-btn');
-            if (traTab) {
-                const shouldShow = (n(game.ascensionLevel) >= 5 || game.tp.gt(0));
-                traTab.style.display = shouldShow ? 'block' : 'none';
-                if (!shouldShow && temp.activeTab === 'tra') switchTab('bp');
-            }
+            traTab.classList.toggle('locked', locked);
+            traTab.title = locked ? `昇華Lv.10 で開きます（今 Lv.${game.ascensionLevel}）` : '';
+            if (temp.traLocked !== null && temp.traLocked !== locked && temp.activeTab === 'tra') renderUpgrades();
+            temp.traLocked = locked;
+
+            // タブごとの、今買える強化の数
+            ['bp', 'is', 'asc', 'tra'].forEach(c => {
+                const k = c === 'tra' && locked ? 0 : countBuyable(c);
+                document.querySelector(`.${c}-tab .tab-badge`).textContent = k > 0 ? k : '';
+            });
             checkAchievements();
             renderAchBadge();
             refreshUpgradeStates();
+        }
+
+        // そのタブで、今の持ち物で 1 レベル買える強化の数
+        function countBuyable(cat) {
+            const { store, curr } = CAT[cat];
+            return Object.keys(DEF[cat]).filter(id => {
+                const d = DEF[cat][id], lv = n(game[store][id]);
+                if ((d.max && lv >= d.max) || lv >= LEVEL_CAP) return false;
+                return game[curr].gte(d.cost(lv));
+            }).length;
         }
 
         function refreshUpgradeStates() {
@@ -2173,7 +2680,14 @@
                     const id = card.getAttribute('data-id');
                     const p = buyPlan(cat, id); const sig = planSig(p);
                     if (card.getAttribute('data-sig') !== sig) { card.innerHTML = upgradeCardInner(cat, id, p); card.setAttribute('data-sig', sig); }
+                    else if (!p.canBuy && !p.isMax) {
+                        // 買えない間は、たまった割合と残りの額だけ書き直す
+                        const s = shortfall(cat, p), btn = card.querySelector('.buy-btn');
+                        btn.style.setProperty('--fill', s.pct + '%');
+                        btn.querySelector('.cost-label').textContent = s.text;
+                    }
                     card.classList.toggle('disabled', !p.canBuy);
+                    card.classList.toggle('maxed', p.isMax);
                     return;
                 }
                 let canAfford = !isMax;
@@ -2210,7 +2724,20 @@
             if (temp.resetting || !temp.loaded) return;
             game.appVersion = APP_VERSION;
             const ok = SaveStore.save(JSON.stringify(game)); // Decimal は文字列として保存される
-            if (showNotify) notify(ok ? "SAVED" : "SAVE FAILED");
+            temp.saveFailed = !ok;
+            if (ok) temp.lastSave = Date.now();
+            renderSaveState();
+            if (showNotify) notify(ok ? "保存しました" : "保存できませんでした");
+        }
+
+        function renderSaveState() {
+            const el = document.getElementById('save-state');
+            if (!el) return;
+            el.classList.toggle('failed', temp.saveFailed);
+            if (temp.saveFailed) { el.textContent = '保存できませんでした'; return; }
+            if (!temp.lastSave) { el.textContent = '自動で保存します'; return; }
+            const s = Math.floor((Date.now() - temp.lastSave) / 1000);
+            el.textContent = `自動で保存済み（${s < 3 ? 'たった今' : s < 60 ? `${s} 秒前` : `${Math.floor(s / 60)} 分前`}）`;
         }
 
         // 保存した JSON を今のゲームに当てる（初期値とディープマージ）
@@ -2271,7 +2798,7 @@
             applySkin(game.activeSkin, true);
             renderUpgrades();
             updateUI();
-            notify("LOADED");
+            notify("最後の保存に戻しました");
         }
 
         async function fullResetInternal() {
