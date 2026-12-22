@@ -648,8 +648,8 @@
 
         .save-btn {
             flex: 1;
-            padding: 5px;
-            font-size: 0.65rem;
+            padding: 8px 5px;
+            font-size: 0.7rem;
             background: var(--panel-item-bg);
             border: none;
             cursor: pointer;
@@ -690,7 +690,9 @@
             flex: 0 0 auto;
             display: grid;
             place-items: center;
-            padding: 5px 8px;
+            min-width: 2.4rem;
+            padding: 4px 8px;
+            font-size: 0.95rem;
         }
 
         /* 設定の画面 */
@@ -1185,6 +1187,11 @@
                 padding: 10px;
                 font-size: 0.75rem;
             }
+
+            .save-btn.settings-btn {
+                padding: 4px 8px;
+                font-size: 0.95rem;
+            }
         }
 
         /* スマホの縦向き（幅 430px 以下）はタイトルを隠して通貨表示を広げる */
@@ -1419,10 +1426,10 @@
     <div id="notify" popover="manual">SAVED</div>
 
     <script src="lib/break_infinity.min.js"></script>
-    <script src="save-store.js?v=1.15"></script>
-    <script src="version-history.js?v=1.15"></script>
+    <script src="save-store.js?v=1.16"></script>
+    <script src="version-history.js?v=1.16"></script>
     <script>
-        const APP_VERSION = '1.15'; // version.json と同じ値にする
+        const APP_VERSION = '1.16'; // version.json と同じ値にする
         const SAVE_VERSION = 2; // 2: 資源を Decimal（文字列）で保存
         const AUTO_SAVE_INTERVAL = 10000; // ms
         // Great 判定の幅（度）。5°だと 340°/s で約15ms しかなく、ほぼ狙えなかったため広げた
