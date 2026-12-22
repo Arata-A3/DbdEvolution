@@ -421,6 +421,7 @@
 
         .sidebar {
             flex: 1.2;
+            scrollbar-gutter: stable;
             display: flex;
             flex-direction: column;
             gap: 8px;
@@ -502,10 +503,17 @@
             min-width: 0;
         }
 
+        /* 買う数や値段で大きさが変わるとカードが伸び縮みするので、幅と高さを決めておく */
         .buy-btn {
             flex: none;
-            min-width: 6.5em;
-            padding: 6px 10px;
+            width: 7.5em;
+            height: 3.4em;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            padding: 0 6px;
             border: none;
             border-radius: 6px;
             font: inherit;
@@ -527,14 +535,21 @@
             cursor: not-allowed;
         }
 
-        .buy-btn small {
+        .buy-btn small,
+        .buy-btn .cost-label {
             display: block;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .buy-btn small {
             font-size: 0.6rem;
             font-weight: normal;
         }
 
         .currency {
-            cursor: pointer;
+            cursor: help;
         }
 
         header {
@@ -1247,13 +1262,13 @@
         <header>
             <h1>DbD Evolution</h1>
             <div class="currency-group">
-                <div class="currency" onclick="explainCurrency('bp')" title="押すと説明"><span class="label">BP</span><span class="value bp-val" id="bp-display">0</span>
+                <div class="currency" data-cur="bp"><span class="label">BP</span><span class="value bp-val" id="bp-display">0</span>
                 </div>
-                <div class="currency" onclick="explainCurrency('is')" title="押すと説明"><span class="label">IS</span><span class="value is-val" id="is-display">0</span>
+                <div class="currency" data-cur="is"><span class="label">IS</span><span class="value is-val" id="is-display">0</span>
                 </div>
-                <div class="currency" onclick="explainCurrency('ap')" title="押すと説明"><span class="label">AP</span><span class="value ap-val" id="ap-display">0</span>
+                <div class="currency" data-cur="ap"><span class="label">AP</span><span class="value ap-val" id="ap-display">0</span>
                 </div>
-                <div class="currency" onclick="explainCurrency('tp')" title="押すと説明"><span class="label">TP</span><span class="value tp-val" id="tp-display">0</span>
+                <div class="currency" data-cur="tp"><span class="label">TP</span><span class="value tp-val" id="tp-display">0</span>
                 </div>
             </div>
             <div id="cur-help" class="cur-help" hidden></div>
@@ -1393,10 +1408,10 @@
     <div id="notify" popover="manual">SAVED</div>
 
     <script src="lib/break_infinity.min.js"></script>
-    <script src="save-store.js?v=1.13"></script>
-    <script src="version-history.js?v=1.13"></script>
+    <script src="save-store.js?v=1.14"></script>
+    <script src="version-history.js?v=1.14"></script>
     <script>
-        const APP_VERSION = '1.13'; // version.json と同じ値にする
+        const APP_VERSION = '1.14'; // version.json と同じ値にする
         const SAVE_VERSION = 2; // 2: 資源を Decimal（文字列）で保存
         const AUTO_SAVE_INTERVAL = 10000; // ms
         // Great 判定の幅（度）。5°だと 340°/s で約15ms しかなく、ほぼ狙えなかったため広げた
@@ -1888,7 +1903,7 @@
             const lvText = p.lv >= 1e6 ? f(p.lv) : p.lv;
             const next = p.isMax ? '' : ' <span style="opacity:0.5">→</span> ' + (p.k > 1 ? `Lv.${p.lv + p.k >= 1e6 ? f(p.lv + p.k) : p.lv + p.k} で ` : '次 ') + def.format(def.effect(p.lv + p.k));
             const btn = p.isMax ? '<button type="button" class="buy-btn" disabled>MAX</button>'
-                : `<button type="button" class="buy-btn cur-${curr}" onclick="buyUpgrade('${cat}','${id}')">${p.k > 1 ? `<small>×${f(p.k)}</small>` : ''}<span class="cost-label">${f(p.cost)} ${curr.toUpperCase()}</span></button>`;
+                : `<button type="button" class="buy-btn cur-${curr}" onclick="buyUpgrade('${cat}','${id}')"><small>×${f(p.k)}</small><span class="cost-label">${f(p.cost)} ${curr.toUpperCase()}</span></button>`;
             return `<div class="upgrade-header"><span class="upgrade-name">${def.name}</span><span class="upgrade-level">${p.isMax ? 'MAX' : 'Lv.' + lvText}</span></div>
                 <div class="upgrade-desc">${def.desc}</div>
                 <div class="upgrade-buy-row"><div class="upgrade-effect">今 ${def.format(def.effect(p.lv))}${next}</div>${btn}</div>`;
@@ -2245,12 +2260,12 @@
             ap: 'AP: 昇華すると手に入る。昇華タブの強化に使う',
             tp: 'TP: 超越すると手に入る。超越タブの強化に使う'
         };
-        // 押した通貨のすぐ下に、小さな吹き出しで説明を出す。もう一度押すか、ほかを押すと消える
+        // 通貨にマウスを乗せると、すぐ下に小さな吹き出しで説明を出す。タッチでは押すと出て、もう一度押すかほかを押すと消える
         let curHelpTimer, curHelpFor = null;
         function hideCurrencyHelp() { document.getElementById('cur-help').hidden = true; curHelpFor = null; }
-        function explainCurrency(c) {
+        function explainCurrency(c, toggle = false) {
             const box = document.getElementById('cur-help');
-            if (curHelpFor === c) { hideCurrencyHelp(); return; }
+            if (curHelpFor === c) { if (toggle) hideCurrencyHelp(); return; }
             const cur = document.getElementById(c + '-display').parentElement;
             const head = box.parentElement.getBoundingClientRect(), r = cur.getBoundingClientRect();
             box.textContent = CURRENCY_HELP[c];
@@ -2259,8 +2274,17 @@
             const left = Math.max(4, Math.min(r.right - head.left - w, head.width - w - 4));
             box.style.left = left + 'px';
             box.style.top = (r.bottom - head.top + 6) + 'px';
-            clearTimeout(curHelpTimer); curHelpTimer = setTimeout(hideCurrencyHelp, 5000);
+            clearTimeout(curHelpTimer);
         }
+        document.querySelectorAll('.currency[data-cur]').forEach(el => {
+            el.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') explainCurrency(el.dataset.cur); });
+            el.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') hideCurrencyHelp(); });
+            el.addEventListener('pointerup', e => {
+                if (e.pointerType === 'mouse') return;
+                explainCurrency(el.dataset.cur, true);
+                clearTimeout(curHelpTimer); curHelpTimer = setTimeout(hideCurrencyHelp, 5000);
+            });
+        });
         document.addEventListener('pointerdown', e => { if (curHelpFor && !e.target.closest('.currency, #cur-help')) hideCurrencyHelp(); });
 
         function notify(m, ms = 1500) {
