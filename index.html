@@ -1009,6 +1009,16 @@
         }
 
         /* タブと買う数は、一覧をスクロールしても切り替えても動かないよう上に留める */
+        /* SAVE・LOAD と実績・遊び方・設定のボタンは、スクロールしなくても見えるよう下に留める */
+        .sidebar-foot {
+            position: sticky;
+            bottom: 0;
+            z-index: 5;
+            order: 99;
+            padding: 6px 0 2px;
+            background: var(--bg-color);
+        }
+
         .sidebar-head {
             position: sticky;
             top: 0;
@@ -1335,16 +1345,16 @@
                 </div>
                 </div>
                 <div id="upgrade-container"></div>
-                <div class="system-panel">
-                    <div class="save-group">
+                    <div class="save-group sidebar-foot">
                         <button class="save-btn" onclick="saveGame(true)">SAVE</button>
                         <button class="save-btn" onclick="loadAndRefresh()">LOAD</button>
                         <button class="save-btn settings-btn" id="ach-btn" onclick="openAchievements()" aria-label="実績" title="実績"><span data-icon="trophy"></span></button>
                         <button class="save-btn settings-btn" onclick="openGuide()" aria-label="遊び方" title="遊び方"><span data-icon="help"></span></button>
                         <button class="save-btn settings-btn" onclick="openSettings()" aria-label="設定" title="設定"><span data-icon="gear"></span></button>
                     </div>
+                <div class="system-panel">
                     <div id="status-info"
-                        style="font-size: 0.65rem; color: var(--text-dim); text-align: center; margin: 5px 0; border-top: 1px solid rgba(128,128,128,0.1); padding-top: 5px;">
+                        style="font-size: 0.65rem; color: var(--text-dim); text-align: center; margin: 5px 0;">
                         <span id="next-asc-info"></span><br>
                         <span id="total-asc-info"></span>
                     </div>
@@ -1426,10 +1436,10 @@
     <div id="notify" popover="manual">SAVED</div>
 
     <script src="lib/break_infinity.min.js"></script>
-    <script src="save-store.js?v=1.16"></script>
-    <script src="version-history.js?v=1.16"></script>
+    <script src="save-store.js?v=1.17"></script>
+    <script src="version-history.js?v=1.17"></script>
     <script>
-        const APP_VERSION = '1.16'; // version.json と同じ値にする
+        const APP_VERSION = '1.17'; // version.json と同じ値にする
         const SAVE_VERSION = 2; // 2: 資源を Decimal（文字列）で保存
         const AUTO_SAVE_INTERVAL = 10000; // ms
         // Great 判定の幅（度）。5°だと 340°/s で約15ms しかなく、ほぼ狙えなかったため広げた
