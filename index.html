@@ -1736,7 +1736,7 @@
             <h3>通貨</h3>
             <dl>
                 <dt class="cost-bp" data-cur="bp">BP</dt><dd data-cur="bp">スキルチェックで手に入ります。BP タブの強化に使います。</dd>
-                <dt class="cost-is" data-cur="is">IS</dt><dd data-cur="is">発電機を直すと手に入ります。IS タブの強化（自動修理など）に使います。</dd>
+                <dt class="cost-is" data-cur="is">IS</dt><dd data-cur="is">発電機を直すと手に入ります。IS タブの、自動修理などの強化に使います。</dd>
                 <dt class="cost-ap" data-cur="ap">AP</dt><dd data-cur="ap">昇華で手に入ります。BP・IS と、その強化を手放す代わりに、ずっと残る強化に使えます。</dd>
                 <dt class="cost-tp" data-cur="tp">TP</dt><dd data-cur="tp">超越で手に入ります。昇華Lv.10 からできます。AP の強化も手放す代わりに、大きな倍率が付きます。</dd>
             </dl>
@@ -1769,10 +1769,10 @@
     <div id="notify" popover="manual">SAVED</div>
 
     <script src="lib/break_infinity.min.js"></script>
-    <script src="save-store.js?v=1.20"></script>
-    <script src="version-history.js?v=1.20"></script>
+    <script src="save-store.js?v=1.21"></script>
+    <script src="version-history.js?v=1.21"></script>
     <script>
-        const APP_VERSION = '1.20'; // version.json と同じ値にする
+        const APP_VERSION = '1.21'; // version.json と同じ値にする
         const SAVE_VERSION = 2; // 2: 資源を Decimal（文字列）で保存
         const AUTO_SAVE_INTERVAL = 10000; // ms
         // Great 判定の幅（度）。5°だと 340°/s で約15ms しかなく、ほぼ狙えなかったため広げた
@@ -2003,7 +2003,7 @@
         }
         function renderAchievements() {
             document.getElementById('ach-summary').textContent =
-                `${game.achievements.length} / ${ACH.length} 個　取った数だけ、すべての稼ぎが増える（今 +${Math.round(game.achievements.length * ACH_BONUS * 100)}%）`;
+                `${game.achievements.length} / ${ACH.length} 個　取った数だけ、すべての稼ぎが増えます。今は +${Math.round(game.achievements.length * ACH_BONUS * 100)}%`;
             document.getElementById('ach-list').innerHTML = ACH.map(a => {
                 const done = game.achievements.includes(a.id);
                 const [c, g] = a.prog();
@@ -2410,7 +2410,7 @@
         const traLocked = () => n(game.transcendenceLevel) < 1 && game.tp.lte(0) && n(game.ascensionLevel) < 10;
         function traLockedHTML() {
             return `<div class="upgrade-card locked-card"><h3>${icon('lock')} 超越</h3>
-                <p>昇華Lv.10 で開きます（今 Lv.${game.ascensionLevel}）</p>
+                <p>昇華Lv.10 で開きます。今は Lv.${game.ascensionLevel} です。</p>
                 <p class="dim">超越すると、AP とその強化、昇華Lv を手放す代わりに TP をもらえます。TP の強化は、ずっと残る大きな倍率です。</p></div>`;
         }
 
@@ -2427,7 +2427,7 @@
                 <p>もらえる AP <strong id="asc-gain-val">+${f(getAPGain())}</strong></p>
                 <p class="dim" id="asc-next-ap-val">あと ${f(gensToNextAP())} 台直すと、もらえる AP が増えます</p>
                 <button class="save-btn action-btn" id="asc-do-btn" onclick="askReset('asc')">${ascButtonText()}</button></div>
-                <div class="section-title asc">AP の強化（昇華しても残る）</div>`;
+                <div class="section-title asc">昇華しても残る AP の強化</div>`;
         }
 
         function transcendenceHeaderHTML() {
@@ -2436,10 +2436,10 @@
                 <h3>超越</h3>
                 <p>AP とその強化、昇華Lv も手放して、TP をもらいます。スキンと実績は残ります。</p>
                 <p>もらえる TP <strong>+${f(getTPGain())}</strong></p>
-                ${canTra ? '' : `<p class="dim">昇華Lv.10 からできます（今 Lv.${game.ascensionLevel}）</p>`}
+                ${canTra ? '' : `<p class="dim">昇華Lv.10 からできます。今は Lv.${game.ascensionLevel} です。</p>`}
                 <button class="save-btn action-btn" onclick="askReset('tra')">${canTra ? '超越する' : `昇華Lv.10 で超越できます`}</button>
             </div>
-            <div class="section-title tra">TP の強化（超越しても残る）</div>`;
+            <div class="section-title tra">超越しても残る TP の強化</div>`;
         }
 
         // 7: 昇華・超越の前に、もらえるもの・なくなるもの・残るものを見せる
@@ -2456,11 +2456,11 @@
                 ? `<span class="cost-ap">+${f(getAPGain())} AP</span>`
                 : `<span class="cost-tp">+${f(getTPGain())} TP</span>`;
             document.getElementById('rc-sub').textContent = asc
-                ? `昇華Lv.${lv} → ${lv + 1}（すべての稼ぎ x${fx(1 + lv * 0.5)} → x${fx(1 + (lv + 1) * 0.5)}）`
-                : `超越Lv.${tl} → ${tl + 1}（すべての稼ぎ x1000）`;
+                ? `昇華Lv.${lv} → ${lv + 1}、すべての稼ぎ x${fx(1 + lv * 0.5)} → x${fx(1 + (lv + 1) * 0.5)}`
+                : `超越Lv.${tl} → ${tl + 1}、すべての稼ぎ x1000`;
             document.getElementById('rc-lose').innerHTML = li(asc
-                ? ['BP と IS', 'BP・IS の強化', `直した発電機の数（今 ${f(game.genFinished)} 台）`]
-                : ['BP・IS・AP と、その強化', `昇華Lv（今 Lv.${lv}）`, '直した発電機の数']);
+                ? ['BP と IS', 'BP・IS の強化', `直した発電機 ${f(game.genFinished)} 台`]
+                : ['BP・IS・AP と、その強化', `昇華Lv.${lv}`, '直した発電機の数']);
             document.getElementById('rc-keep').innerHTML = li(asc
                 ? ['AP と AP の強化', ...(hasTP ? ['TP と TP の強化'] : []), '実績とスキン']
                 : ['TP と TP の強化', '実績とスキン']);
@@ -2519,7 +2519,7 @@
                 .map(id => `<button type="button" class="skin-opt ${game.activeSkin === id ? 'active' : ''}" onclick="applySkin('${id}')">${SKINS[id].name}</button>`).join('');
             const locked = Object.keys(SKINS).filter(id => !SKINS[id].unlocked());
             document.getElementById('skin-locked').innerHTML = locked.length
-                ? locked.map(id => { const a = ACH.find(x => x.skin === id); return `<li><b>${SKINS[id].name}</b><span>実績「${a.name}」（${a.desc}）</span></li>`; }).join('')
+                ? locked.map(id => { const a = ACH.find(x => x.skin === id); return `<li><b>${SKINS[id].name}</b><span>実績「${a.name}」: ${a.desc}</span></li>`; }).join('')
                 : '';
             document.getElementById('skin-locked-title').hidden = !locked.length;
             document.querySelectorAll('[data-notation]').forEach(b => b.classList.toggle('active', b.dataset.notation === game.notation));
@@ -2587,7 +2587,7 @@
             game.bp = D(0); game.is = D(0); game.genFinished = D(0); game.progress = 0;
             Object.keys(game.upgrades).forEach(k => game.upgrades[k] = 0);
             saveGame(); updateUI(); switchTab('bp');
-            if (!auto) notify(`昇華しました（+${f(gain)} AP）`);
+            if (!auto) notify(`昇華して ${f(gain)} AP をもらいました`);
         }
 
         function doTranscendence() {
@@ -2602,7 +2602,7 @@
             saveGame();
             updateUI();
             switchTab('bp');
-            notify(`超越しました（+${f(gainTP)} TP）`);
+            notify(`超越して ${f(gainTP)} TP をもらいました`);
         }
 
         function updateUI() {
@@ -2640,7 +2640,7 @@
             const locked = traLocked();
             const traTab = document.getElementById('tab-tra-btn');
             traTab.classList.toggle('locked', locked);
-            traTab.title = locked ? `昇華Lv.10 で開きます（今 Lv.${game.ascensionLevel}）` : '';
+            traTab.title = locked ? `昇華Lv.10 で開きます。今は Lv.${game.ascensionLevel} です` : '';
             if (temp.traLocked !== null && temp.traLocked !== locked && temp.activeTab === 'tra') renderUpgrades();
             temp.traLocked = locked;
 
@@ -2734,7 +2734,7 @@
             if (temp.saveFailed) { el.textContent = '保存できませんでした'; return; }
             if (!temp.lastSave) { el.textContent = '自動で保存します'; return; }
             const s = Math.floor((Date.now() - temp.lastSave) / 1000);
-            el.textContent = `自動で保存済み（${s < 3 ? 'たった今' : s < 60 ? `${s} 秒前` : `${Math.floor(s / 60)} 分前`}）`;
+            el.textContent = `${s < 3 ? 'たった今' : s < 60 ? `${s} 秒前に` : `${Math.floor(s / 60)} 分前に`}自動で保存しました`;
         }
 
         // 保存した JSON を今のゲームに当てる（初期値とディープマージ）
